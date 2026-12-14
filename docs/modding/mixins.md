@@ -118,8 +118,10 @@ match, or no Mixin annotation was found in that source set.
   the order between them is Mixin's priority rules. Prefer the event.
 - **Forge changes some game classes**: Forge's binpatches, FML's transformers and coremods all run before Mixin. In
   the Forge profile the class your Mixin targets is Forge's version of it. Test both profiles ([Forge and Lich](forge-interop.md)).
-- **Forge mods' own Mixins** (shaded Mixin 0.7, UniMixins, ...) are separate from this one and run on the copy those
-  mods ship. They do not see your config and you do not see theirs, but both end up transforming the same classes.
+- **Forge mods' own Mixins** (shaded Mixin 0.7, UniMixins, ...): a class loader holds one `org.spongepowered` Mixin, and
+  once a Lich mod is installed it's Lich's, so mods that ship their own copy (UniMixins and the mods using it) run on
+  Lich's, with the differences bridged by Lich's compat pass. Their configs and yours are separate: they do not see
+  your config and you do not see theirs, but both end up transforming the same classes.
 - **Shared code cannot hold Mixins in a multi-version jar.** Refmaps are per version. Put each version's Mixins in its
   own source set ([multi-version](multi-version.md)).
 - **Access wideners run after Mixin** (they are among Lich's last transformers). A Mixin therefore sees the

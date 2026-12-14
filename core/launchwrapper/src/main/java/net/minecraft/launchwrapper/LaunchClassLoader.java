@@ -66,6 +66,8 @@ public class LaunchClassLoader extends URLClassLoader {
     private ClassLoader parent = getClass().getClassLoader();
 
     private List<IClassTransformer> transformers = new CopyOnWriteArrayList<>();
+    /** Transformers already reported for throwing on a class no jar has ({@link #transform}). */
+    private static final Set<String> FAILED_ON_NOTHING = ConcurrentHashMap.newKeySet();
     private Map<String, Class<?>> cachedClasses = new ConcurrentHashMap<>();
     private Set<String> invalidClasses = ConcurrentHashMap.newKeySet(1000);
 
@@ -417,13 +419,35 @@ public class LaunchClassLoader extends URLClassLoader {
             if (DEBUG_FINER) {
                 final String transName = transformer.getClass().getName();
                 LogWrapper.finest("Before Transformer {%s (%s)} %s: %d", name, transformedName, transName, basicClass == null ? 0 : basicClass.length);
-                basicClass = transformer.transform(name, transformedName, basicClass);
+                basicClass = transform(transformer, name, transformedName, basicClass);
                 LogWrapper.finest("After  Transformer {%s (%s)} %s: %d", name, transformedName, transName, basicClass == null ? 0 : basicClass.length);
             } else {
-                basicClass = transformer.transform(name, transformedName, basicClass);
+                basicClass = transform(transformer, name, transformedName, basicClass);
             }
         }
         return basicClass;
+    }
+
+    /**
+     * One transformer's turn. A class no jar has reaches the transformers as {@code null}, for one later in the
+     * chain to make (Mixin's proxy makes the classes it copies from mixins' inner classes this way). Some
+     * transformers read every class without a null check (PerfectSpawn's), and their exception would end the
+     * load, so no transformer after them got to make the class. A transformer that throws on nothing can't have
+     * meant to change it: it's passed over, and the class stays nothing. Bytes that exist fail as before.
+     */
+    private static byte[] transform(IClassTransformer transformer, String name, String transformedName, byte[] basicClass) {
+        if (basicClass != null) {
+            return transformer.transform(name, transformedName, basicClass);
+        }
+        try {
+            return transformer.transform(name, transformedName, null);
+        } catch (RuntimeException e) {
+            if (FAILED_ON_NOTHING.add(transformer.getClass().getName())) {
+                LogWrapper.warning("Transformer %s fails on classes no jar has (%s for %s); passing it over for those",
+                        transformer.getClass().getName(), e, name);
+            }
+            return null;
+        }
     }
 
     @Override

@@ -165,7 +165,8 @@ Never redistribute Minecraft or patched Forge binaries. Patch at load time, or o
     The rename only happens when the relocated copy the game would load is too old for Java 25 class
     files (no `V25` in its `Opcodes`, checked once, `MixinShadedAsm`): UniMixins (GTNH's Mixin 0.8 fork)
     relocates ASM 9.8 to the same package, with bridges for 0.7-era plugins that a rename would cut
-    (it broke Hodgepodge's GTNHLib plugin until the check was added).
+    (it broke Hodgepodge's GTNHLib plugin until the check was added). With Lich mods installed the rename always
+    happens, as Lich's own Mixin is the one loaded then (see "UniMixins next to Lich's Mixin" below).
   - `LegacyTransformerHandle` checks transformers for `javax.annotation.Resource` (JSR-250, removed in
     Java 11). Renamed to `compat-jdk`'s look-alike.
   - `MixinServiceLaunchWrapper.init` logs "MixinBootstrap.doInit() called during a tweak constructor!"
@@ -296,6 +297,24 @@ Never redistribute Minecraft or patched Forge binaries. Patch at load time, or o
 - **UniMixins 0.1.15's relocated ASM 9.5** stops at Java 21 class files. Renaming it to Lich's ASM (as Mixin 0.7's
   ASM 5.2 is) cut UniMixins' bridges for 0.7-era plugins (CoreTweaks' plugin failed), so a relocated ASM 9 is kept and
   only its `ClassReader` limit is raised to Java 25 (`ShadedAsmClassReader`).
+- **UniMixins next to Lich's Mixin** (found 2026-12-14, Blightfall with a Lich mod installed): a class loader has one
+  `org.spongepowered` Mixin, and once a Lich mod is installed it's Lich's (Fabric's 0.8.7, on the class path ahead of
+  the mods), so UniMixins 0.1.15's mixins and its own code run on it instead of on GTNH's 0.8.5 fork they ship. What
+  they name of the fork that Lich's doesn't have is bridged by the compat pass, only when Lich mods are installed
+  (`AsmCompat.register(builder, lichMods)`): the fork's relocated ASM and Guava (`org/spongepowered/asm/lib`,
+  `org/spongepowered/libraries/com/google`) are renamed to Lich's; `Config.create(String)`, gone in 0.8.7, goes to
+  `OlderMixinApi` (UniMixins' `FMLConstructionEvent` handler crashed on it); and UniMixins' sanity check that the
+  Mixin on the class path is its own (`MixinSanityCheck.checkMixinContainer`, which threw from `MixinCore`'s static
+  initializer, so GTNHMixins' early mixins never applied: ArchaicFix's `CraftingManager` cast failed) reports
+  nothing (`MixinForkChecks`). Mixin reads mixin classes through `getClassBytes`, which runs only the registered
+  transformers, so the handler code it merges into targets never passed through the compat pass:
+  `LichMixinService` runs Lich's first transformers on those bytes too.
+- **Transformers that fail on classes no jar has** (found 2026-12-14, Blightfall): PerfectSpawn's
+  `PSClassTransformer` reads every class without a null check. Mixin makes the classes it copies from mixins' inner
+  classes (`EntityRenderer$Anonymous$...`, from CoreTweaks' cloud height mixin) from null bytes in its proxy, which
+  is registered last, so PerfectSpawn's `NullPointerException` came first and the class was never made
+  (`NoClassDefFoundError` when clouds were drawn). `LaunchClassLoader` now passes over a transformer that throws on
+  null bytes (the class stays null for the next one; logged once per transformer); bytes that exist fail as before.
 - **LiteLoader's class path injection** (open): LiteLoader 1.7.10 reflects on `sun.misc.URLClassPath` to put jars at a
   chosen place in the class path, logs an error when the class isn't there, and appends them with `addURL` instead.
   Litemods load; only their order relative to other jars differs from Java 8.

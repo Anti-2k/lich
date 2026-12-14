@@ -175,7 +175,7 @@ public final class Main {
                                       boolean srgNames, boolean lichMods) {
         CompatTransformer.Builder builder = CompatTransformer.builder();
         JdkCompat.register(builder);
-        AsmCompat.register(builder);
+        AsmCompat.register(builder, lichMods);
         if (tweakClasses.contains(Profile.FML_1_7_10)) {
             AsmCompat.registerFml1710(builder);
             if (lichMods) {

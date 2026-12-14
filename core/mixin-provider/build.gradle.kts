@@ -9,4 +9,6 @@ dependencies {
     // them off the class path.
     compileOnly(libs.mixin)
     compileOnly(libs.mixinextras)
+    // LichMixinService runs Lich's first transformers on the classes Mixin reads; on Lich's class path at runtime.
+    compileOnly(project(":launchwrapper"))
 }
