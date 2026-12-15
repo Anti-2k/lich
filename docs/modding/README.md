@@ -20,7 +20,7 @@ different fog, a bigger tooltip) is a mod, and these pages are how you write one
 | [Access wideners](access-wideners.md) | Opening up private and final members, the file format, how it is applied |
 | [Several Minecraft versions in one jar](multi-version.md) | `minecraft("1.7.10", "1.8.9", "1.12.2")`, source sets, the byte-for-byte check |
 | [Forge and Lich](forge-interop.md) | Running with and without Forge, dual jars, class loading |
-| [Server safety](server-safety.md) | What a mod may change without getting a player banned |
+| [Lich and servers](server-safety.md) | What Lich itself changes on a server and what it doesn't; what the hooks can change |
 | [Troubleshooting](troubleshooting.md) | Loader errors, what they mean, and how to read the log |
 
 ## The model in one page

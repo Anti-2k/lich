@@ -103,8 +103,8 @@ Always available to every Lich mod.
 | `START` | Before the tick: input, the screen, the world and the player haven't ticked yet |
 | `END` | After the tick |
 
-The payload carries nothing (`Tick.INSTANCE`). This is the game's tick, tied to the 20 TPS timer. See
-[Server safety](server-safety.md) before doing anything that affects what the server sees.
+The payload carries nothing (`Tick.INSTANCE`). This is the game's tick, tied to the 20 TPS timer. What Lich
+changes on a server and what it doesn't: [Lich and servers](server-safety.md).
 
 ### `render.frame`: `FrameEvents`
 
@@ -224,7 +224,7 @@ Screens being set up, their buttons, and the input they handle. All payloads car
 | `MOUSE` | `Mouse` (cancellable): `button()`, `pressed()`, `wheel()`, `dx()`, `dy()` | One mouse event **in game, not in screens**, before the game acts on it (attacking, using, scrolling the hotbar, key bindings). Cancelling makes the game skip it |
 
 `button` is `-1` for movement and scrolling. `wheel` counts 120 per notch, as LWJGL 2 does. LWJGL's `Mouse` event is
-current while the listeners run. Think hard before cancelling: see [Server safety](server-safety.md).
+current while the listeners run.
 
 ### `chat.receive`: `ChatEvents`
 

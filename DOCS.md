@@ -800,7 +800,7 @@ a sign a hook is missing: add the hook to the API rather than keep the Mixin.
 
 Goal: no bans, no kicks, no disconnects that a plain vanilla/Forge client wouldn't also get.
 
-### 6.1 Rule: the client's server-observable behavior must not change
+### 6.1 Rule: Lich doesn't change the client's server-observable behavior
 "Server-observable" means anything that reaches or is inferred from the network.
 - **Never touched by Lich core**: player movement/physics code, the 20 TPS client tick timer,
   `PlayerControllerMP` (attack/dig/use timing), packet send order/rate/content, rotation math,
@@ -809,8 +809,8 @@ Goal: no bans, no kicks, no disconnects that a plain vanilla/Forge client wouldn
 - **Allowed**: rendering, GUI, audio, resource loading, client-only caches, threading of
   client-only work (chunk meshing), memory and GC.
 - Kept by review, not by a build check (the deny-list check was dropped with Phase 7, 2026-10-31). Hooks into
-  these areas are observe-only, apart from the explicitly labelled packet send/modify API (§5.2). Other Lich mods can still touch them; that's on the mod author (and the server's mod
-  rules).
+  these areas are observe-only, apart from the explicitly labelled packet send/modify API (§5.2). These are rules for the loader, not for mods: Lich doesn't
+  restrict or check what a mod changes, these areas included.
 
 ### 6.2 Protocol and identity
 - No Lich plugin channels, no `REGISTER` additions, no extra packets unless a mod asks for them.

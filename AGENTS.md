@@ -213,7 +213,8 @@ get back the SHA-1 signatures current JDKs ignore (`LegacySignatures`).
 - The version lives in `gradle.properties` (and `mcdev/gradle.properties`); everything shown to players reads it
   from the jars' `Implementation-Version`.
 - **Server safety** (DOCS.md §6): Lich core never touches movement/physics, the tick timer,
-  attack/dig timing, packet timing/content, or `MathHelper`.
+  attack/dig timing, packet timing/content, or `MathHelper`. A rule for the loader, not for mods: the docs
+  describe what Lich does and what the hooks can change, and don't tell mod authors what their mods may do.
 - **Projects built on Lich stay out of this repository.** A mod or client that lives in a repository of its own builds
   against this checkout through a composite build (its `-Plich.dir`) and keeps everything of its own on its side:
   - Its test games run through this checkout's devlaunch with `-Plich.gameDir=<its repository>/run/<profile>-<mc>`
