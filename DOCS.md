@@ -212,7 +212,7 @@ Never redistribute Minecraft or patched Forge binaries. Patch at load time, or o
   Don't swap log4j versions; FML touches log4j-core internals.
 - **Twitch SDK** (dead service, native libs): on 25 it only loads a few unused DLLs, so it runs on Java 25
   as is and core leaves it alone (§0, game logic).
-- **Sound race in `SoundManager` (1.7.10 and 1.8.9, fixed in Phase 3)**: a resource reload during the
+- **Sound race in `SoundManager` (1.7.10 and 1.8.9, fixed in Phase 3; 1.12.2 has the same code and gets the same fix)**: a resource reload during the
   async "Sound Library Loader" starts a second sound system next to the first. OpenAL refuses the
   second context, and the game has no sound until the menu music crashes it (`UnsatisfiedLinkError` in
   `AL10.nalGetSourcei`). FML reloads right after the first load; on Java 25 Forge 1.7.10 lost the race
@@ -509,9 +509,9 @@ SRG data downloaded at install time (not bundled). Because of this:
 | `compat-asm` | ASM 5 classes ASM 9 removed (verbatim), redirects for ASM 5 behavior |
 | `compat-lwjgl2` | LWJGL 2 API on LWJGL 3.3.x (§2.5), its call table and the linkage check |
 | `compat-forge-<ver>` | Changes to FML itself: how Lich and FML share a game (FML's discovery leaves Lich mods alone). FML's Java 25 fixes are generic and live in `compat-jdk`/`compat-asm` |
-| `compat-mc-<ver>` | Java 25 fixes to the game, as ClassPatches on SRG names; fixes identical in both versions live in `shared-compat-mc` |
+| `compat-mc-<ver>` | Java 25 fixes to the game, as ClassPatches on SRG names; fixes identical in several versions live in `shared-compat-mc` |
 | `loader` | Lich mod discovery, descriptor parsing, dependency resolution, entrypoints, Mixin configs, access wideners, FML-hiding |
-| `api` + `versions/<mc>/api` | Public Lich API: the version-neutral half, and per version the events with game types and the hooks' Mixins (sources shared by both versions in `versions/shared/api`) |
+| `api` + `versions/<mc>/api` | Public Lich API: the version-neutral half, and per version the events with game types and the hooks' Mixins (sources shared by the versions in `versions/shared/api`; 1.12.2 has its own copies of the few whose types changed) |
 | `mixin-provider` | The Mixin Lich mods run on (Fabric's Mixin 0.8.7 + MixinExtras), started only when Lich mods are installed |
 | `installer` | Version JSON / Prism component, LWJGL 3 + libs, MCP SRG data |
 | `testmod` + `harness` | Automated tests (§7) |

@@ -61,7 +61,7 @@ dependencies {
 `compileOnly`, because at run time the API is provided by Lich itself (it is installed next to the game, in the same
 class loader as the game and your mod). Never bundle it.
 
-For 1.7.10 use `minecraft("1.7.10")` and `:v1_7_10-api`; for 1.12.2 `minecraft("1.12.2")` and `:v1_12_2-api`. For both versions in one jar, see
+For 1.7.10 use `minecraft("1.7.10")` and `:v1_7_10-api`; for 1.12.2 `minecraft("1.12.2")` and `:v1_12_2-api`. For several versions in one jar, see
 [Several Minecraft versions in one jar](multi-version.md).
 
 What `minecraft("1.8.9")` gives you:

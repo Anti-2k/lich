@@ -9,7 +9,7 @@ Most mods target one version, and that is simpler: `minecraft("1.8.9")`, done. B
 runs on each:
 
 - code that only uses `dev.lich.api` (the version-neutral API, with no game types), or
-- code that uses game members whose **SRG names are the same** on both versions.
+- code that uses game members whose **SRG names are the same** on every version you target.
 
 Many names did change between 1.7.10 and 1.8 (1.8 introduced `BlockPos`, block states and the new renderer), and again by 1.12 (`ITextComponent`, `RayTraceResult`, `EnumHand`, `Minecraft.player`). The
 same MCP name does not even guarantee the same SRG name: `ModelBiped.bipedHeadwear` is `field_78114_d` on 1.7.10 and
@@ -70,7 +70,7 @@ Rules:
   class or a resource with the same path but different bytes; that is an error (below).
 - **Shared code cannot hold Mixins.** Refmaps are per version, and the shared classes are not compiled with the
   Mixin processor. Mixins go in a version's source set. `reobfJar` fails if it finds a Mixin in `src/main`.
-- Resource names must be unique per version too: `hello.1_7_10.aw`, not `hello.aw` in both.
+- Resource names must be unique per version too: `hello.1_7_10.aw`, not `hello.aw` in each.
 - `src/main/resources` holds the descriptor. It is shared and so identical for every version, which is why the
   per-version differences are in its `versions` block rather than in separate descriptors.
 
@@ -139,7 +139,7 @@ move that into each version's src/mc<version>/java, in a package of its own. ...
 ```
 
 Fixing it: find the call in that class that has a different SRG name or does not exist on one version, and move the
-code that makes it into the per-version source sets, behind an interface or a static helper both versions implement.
+code that makes it into the per-version source sets, behind an interface or a static helper every version implements.
 The shared class then only calls your own code.
 
 The game's own libraries differ between versions too, and javac picks overloads from them. The common trap is
@@ -169,17 +169,17 @@ version with no part.
 ## Runtime behaviour
 
 - The one jar goes in `mods/` like any other. Lich picks the running version's part, merges it, and ignores the other
-  version's files in the jar.
+  versions' files in the jar.
 - A jar whose `minecraft` does not list the running version is refused with an error naming the versions it supports.
-- If you call `Lich.minecraftVersion()` in shared code, you can branch on it, but only with code that links on both
-  versions. Anything that wouldn't link belongs in a per-version class.
+- If you call `Lich.minecraftVersion()` in shared code, you can branch on it, but only with code that links on every
+  version. Anything that wouldn't link belongs in a per-version class.
 
 ## Try it
 
-`:multimod:installDev` copies the example jar into devlaunch's four profiles. Without touching a mods folder:
+`:multimod:installDev` copies the example jar into devlaunch's six Lich profiles (`lich` and `lich-forge` for each version). Without touching a mods folder:
 
 ```
 ./gradlew :devlaunch:runGame "-Plich.profile=lich" "-Plich.mc=1.7.10" "-Plich.gameJavaHome=<JDK 25 home>" "-Plich.args=--jvm-arg -Dlich.devMods=<path to the jar>"
 ```
 
-then the same for 1.8.9, with and without Forge (`lich-forge`). The example logs one `Lich multimod:` line per part.
+then the same for 1.8.9 and 1.12.2, with and without Forge (`lich-forge`). The example logs one `Lich multimod:` line per part.

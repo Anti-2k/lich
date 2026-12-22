@@ -115,7 +115,7 @@ api/                public version-neutral Lich API
 versions/<mc>/      compat-mc, compat-forge, api; Gradle projects are named v1_8_9-compat-mc etc. (1.7.10, 1.8.9, 1.12.2)
 versions/shared/    compat-mc (project shared-compat-mc): game fixes identical in several versions
                     (the sound and shutdown races: 1.8.9 and 1.12.2; branding: all three);
-                    api: sources both per-version api projects compile (no project of its own)
+                    api: sources the per-version api projects compile (no project of its own)
 mods/               first-party Lich mods, not part of the runtime
 tools/              devlaunch, installer; git-hooks (local guard against jars and private names, see Conventions)
 test/               testmod, multimod, harness
@@ -140,7 +140,7 @@ Working so far:
   Lich mods run on, started only when Lich mods are installed. `testmod`: a Lich mod for 1.8.9 that touches every
   part of the loader (`:testmod:installDev`). `multimod`: one jar for 1.7.10, 1.8.9 and 1.12.2, built with the plugin's
   multi-version mode (`lich { minecraft("1.7.10", "1.8.9", "1.12.2") }`, DOCS.md §5.1); its build fails if a shared class
-  links differently on the two versions. Try it without touching a mods folder through
+  links differently between versions. Try it without touching a mods folder through
   `--jvm-arg -Dlich.devMods=<jar>` in `-Plich.args`.
 - `compat-lwjgl2`: LWJGL 2's API on LWJGL 3 (DOCS.md §2.5). LWJGL 2-only classes under their own names
   (`org.lwjgl.opengl.Display`, ...), with their logic in `dev.lich.compat.lwjgl2.display`; `Lwjgl2Compat`'s
@@ -165,7 +165,7 @@ Working so far:
   `-Plich.skip=server` leaves steps out (straight to the world); `-Plich.mods=on` adds FML's mod list and every
   config screen, off by default, for looking into a pack's trouble; `-Plich.baseline=rerun|skip|forge` (`skip` plays Lich alone; after a
   break, `forge` plays Forge alone and compares it with that Lich run), `-Plich.hold=<s>`, `-Plich.gallery=on` (place every block), `-Plich.server=off`. No
-  `-Plich.mc`: both versions' dev profiles get installed. A stall leaves a thread dump in `stall-threads-<profile>.txt`.
+  `-Plich.mc`: every version's dev profiles get installed. A stall leaves a thread dump in `stall-threads-<profile>.txt`.
   Run one game at a time (a big 1.7.10 pack takes ~6 GB of RAM; the harness does), and no Hypixel
   SkyBlock packs (project policy: repetitive, RAT risk). `:harness:prismPack`
   creates Prism instances `<pack>-forge-<mc>` and `<pack>-lich-<mc>`.
@@ -200,11 +200,11 @@ get back the SHA-1 signatures current JDKs ignore (`LegacySignatures`).
 
 ## Conventions
 
-- Java 25 everywhere, except code that Forge or Java 8 must load (the Forge side of `testmod`), which will
-  get its own convention plugin.
+- Java 25 everywhere, except code that Forge or Java 8 must load (the harness driver, the installer's `start`
+  stub): its own source set, with `options.release = 8` in that module's build file.
 - 4-space indents. Each class gets a short Javadoc that says what it does. Comments explain *why*.
-- Keep version-specific code in `versions/<mc>/`. Core modules stay version-neutral, so 1.12.2 can be
-  added later as three new modules.
+- Keep version-specific code in `versions/<mc>/`. Core modules stay version-neutral, so adding a Minecraft
+  version mostly means three new modules (DOCS.md §3.2).
 - **Core doesn't change the game** (DOCS.md §0): a patch to a game class goes in core only if the game
   needs it to run on Java 25. Improvements go in a Lich mod, and
   whatever those mods need from the game becomes a hook in the API, woven only when a loaded mod

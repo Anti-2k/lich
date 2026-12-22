@@ -166,7 +166,7 @@ Around drawing a living entity (`RendererLivingEntity`). The payload `Living` is
 | `NAMETAG_POST` | After the entity's name tag was drawn, or would have been if it had one in view |
 
 On 1.7.10 `renderer()` returns the raw `RendererLivingEntity`; on 1.8.9 it is `RendererLivingEntity<?>`; on 1.12.2 it is `RenderLivingBase<?>`. Code
-that uses this event on both versions is built [per version](multi-version.md).
+that uses this event on several versions is built [per version](multi-version.md).
 
 ### `render.fog`: `FogEvents`
 
