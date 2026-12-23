@@ -9,6 +9,13 @@
 - **Compat and fix lines** (`Compat: ...`, `Game fix: ...`, `LWJGL 3: ...`) are Lich's own work on the game and mod
   bytecode, not errors.
 
+- **Crash reports** (`crash-reports/` in the game folder) have two parts from Lich. `-- Lich Diagnosis --`, under the stack
+  trace, says what kind of error it is, which Lich or Forge mod it most likely comes from and why, which other mods are
+  involved, and what to try. `-- Lich --`, at the end, has the versions, the woven hooks and a table of the Lich mods (FML
+  lists the Forge mods). The diagnosis is worked out from the stack trace, the Mixins on the classes in it and the error's
+  message: a lead, not proof. On a Forge build Lich
+  isn't tested with, it also names the one to switch to. Set [`issues`](lich-mod-json.md#fields) and it tells players where to report your mod's crashes.
+
 ## Mods that fail to load
 
 When mods can't load, Lich writes **one fatal message listing every problem** and exits before the game window opens:
@@ -34,7 +41,7 @@ then relaunch.
 | `Mod X: depends.forge must be required, optional or incompatible, not ...` | `forge` is not a version range |
 | `Mod X: "versions" keys are exact Minecraft versions, not "..."` | See [multi-version](multi-version.md) |
 | `Mod X has a "versions.1.8.9" part, but "minecraft" doesn't list 1.8.9` | The part's version must be accepted by `minecraft` |
-| `Mod X: "versions.1.8.9" can't set "foo" (it may set [...])` | Only `entrypoints`, `hooks`, `provides`, `mixins`, `accessWidener` |
+| `Mod X: "versions.1.8.9" can't set "foo" (it may set [...])` | Only `entrypoints`, `hooks`, `provides`, `mixins`, `accessWidener`, `config` |
 | `<name> (<jar>) is for Minecraft A, not B` | The jar doesn't list the running version |
 | `Mod X is installed twice: a.jar and b.jar` | Two jars with the same `id`. Remove one |
 | `<name> needs Forge` / `doesn't work with Forge` | `depends.forge` vs the running profile |

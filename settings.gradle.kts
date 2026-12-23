@@ -67,4 +67,5 @@ module("installer", "tools/installer")
 
 module("testmod", "test/testmod")
 module("multimod", "test/multimod")
+module("demomod", "test/demomod")
 module("harness", "test/harness")

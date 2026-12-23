@@ -52,33 +52,43 @@ class PrismInstanceTest {
     }
 
     @Test
-    void switchesAnotherForgeBuildEvenWhenForgeIsntAskedFor(@TempDir Path dir) throws Exception {
+    void switchesATooOldForgeBuildEvenWhenForgeIsntAskedFor(@TempDir Path dir) throws Exception {
         PrismInstance instance = PrismInstance.read(instance(dir, """
                 {"uid": "net.minecraft", "version": "1.8.9"},
-                {"uid": "net.minecraftforge", "version": "11.15.1.1722", "cachedVersion": "11.15.1.1722"}"""));
-        assertTrue(instance.forgeChange(false).contains("11.15.1.1722 to 11.15.1.2318"));
+                {"uid": "net.minecraftforge", "version": "11.15.0.1655", "cachedVersion": "11.15.0.1655"}"""));
+        assertTrue(instance.forgeChange(false).contains("Forge 11.15.0.1655, which is too old for Lich, to 11.15.1.2318"));
         instance.ensureForge(false);
         instance.writePack();
         String pack = Files.readString(dir.resolve("mmc-pack.json"));
         assertTrue(pack.contains("11.15.1.2318"));
-        assertFalse(pack.contains("1722"), "Prism's cached metadata of the old build goes too");
+        assertFalse(pack.contains("1655"), "Prism's cached metadata of the old build goes too");
     }
 
     @Test
-    void keepsEverySupportedForgeBuildOf1122(@TempDir Path dir) throws Exception {
-        for (String build : List.of("14.23.5.2859", "14.23.5.2860", "14.23.5.2864")) {
+    void keepsAnyForgeBuildOfTheSameLine(@TempDir Path dir) throws Exception {
+        for (String build : List.of("14.23.5.2768", "14.23.5.2847", "14.23.5.2859", "14.23.5.2864", "14.23.5.2999")) {
             PrismInstance instance = PrismInstance.read(instance(dir, """
                     {"uid": "net.minecraft", "version": "1.12.2"},
                     {"uid": "net.minecraftforge", "version": "%s"}""".formatted(build)));
             assertNull(instance.problem());
-            assertNull(instance.forgeChange(false), build + " is supported as it is");
+            assertNull(instance.forgeChange(false), build + " stays as it is");
             instance.ensureForge(false);
             assertEquals(build, instance.version(PrismInstance.FORGE));
         }
         PrismInstance other = PrismInstance.read(instance(dir, """
                 {"uid": "net.minecraft", "version": "1.12.2"},
-                {"uid": "net.minecraftforge", "version": "14.23.5.2838"}"""));
-        assertTrue(other.forgeChange(false).contains("14.23.5.2838 to 14.23.5.2859"));
+                {"uid": "net.minecraftforge", "version": "14.23.0.2491"}"""));
+        assertTrue(other.forgeChange(false).contains("to 14.23.5.2859"));
+    }
+
+    /** The game's own advice after a crash names the builds from its copy of the list. */
+    @Test
+    void testedBuildsAreTheOnesTheGameKnows() {
+        for (String mc : PrismInstance.SUPPORTED) {
+            List<String> tested = new ArrayList<>(List.of(PrismInstance.FORGE_VERSIONS.get(mc)));
+            tested.addAll(PrismInstance.FORGE_ALSO.getOrDefault(mc, List.of()));
+            assertEquals(tested, dev.lich.compat.shared.ForgeBuilds.tested().get(mc));
+        }
     }
 
     @Test

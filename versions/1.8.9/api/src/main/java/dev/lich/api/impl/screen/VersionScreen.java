@@ -24,6 +24,12 @@ abstract class VersionScreen extends GuiScreen {
         buttonList.add(button);
     }
 
+    /** {@code button}, moved to {@code x}. */
+    static GuiButton at(GuiButton button, int x) {
+        button.xPosition = x;
+        return button;
+    }
+
     /** The whole image, stretched to {@code width} and {@code height}. */
     final void drawImage(ResourceLocation image, int x, int y, int width, int height) {
         GlStateManager.enableBlend();

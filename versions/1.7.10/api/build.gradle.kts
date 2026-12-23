@@ -18,6 +18,7 @@ val forgeStubs = sourceSets.create("forgeStubs")
 // Events whose source is the same for 1.7.10 and 1.8.9, compiled against each version's game.
 sourceSets.main {
     java.srcDir("../../shared/api/src/main/java")
+    resources.srcDir("../../shared/api/src/main/resources")
 }
 
 dependencies {

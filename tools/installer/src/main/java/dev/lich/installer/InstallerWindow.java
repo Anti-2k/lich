@@ -209,7 +209,7 @@ final class InstallerWindow {
         instanceCombo.setEnabled(existing);
         nameField.setEnabled(!existing);
         mcCombo.setEnabled(!existing);
-        // An instance that has Forge always gets Lich's build; the box only decides whether one without gets it.
+        // An instance's own Forge stays unless it's too old; the box only decides whether one without Forge gets it.
         forgeCheck.setText(existing ? "Add Forge if missing" : "Forge " + PrismInstance.FORGE_VERSIONS.get((String) mcCombo.getSelectedItem()));
         uninstallButton.setEnabled(existing && entry != null && PrismComponent.isInstalled(entry.dir()));
     }

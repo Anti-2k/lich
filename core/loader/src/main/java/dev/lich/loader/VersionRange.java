@@ -58,6 +58,24 @@ public final class VersionRange {
         return false;
     }
 
+    /** The range as a player reads it: {@code 0.5 or newer, before 0.7}. Empty if any version will do. */
+    public String inWords() {
+        List<String> words = new ArrayList<>();
+        for (List<Bound> bounds : alternatives) {
+            if (bounds.isEmpty()) {
+                return "";
+            }
+            words.add(String.join(", ", bounds.stream().map(bound -> switch (bound.operator()) {
+                case ">=" -> bound.version() + " or newer";
+                case ">" -> "newer than " + bound.version();
+                case "<=" -> "up to " + bound.version();
+                case "<" -> "before " + bound.version();
+                default -> bound.version().toString();
+            }).toList()));
+        }
+        return String.join(", or ", words);
+    }
+
     @Override
     public String toString() {
         return text;

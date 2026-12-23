@@ -24,8 +24,12 @@ import java.util.regex.Pattern;
  * @param versions  exact Minecraft version → what the jar adds on that version only; empty once
  *                  {@link #forMinecraft} has merged the running version's part in
  * @param javaVersion the lowest Java feature version the mod runs on, 0 if it doesn't say
+ * @param about     what the mods screen shows besides the name, description and authors
+ * @param config    the class of the mod's config screen, or {@code null}: a {@code GuiScreen} with a public
+ *                  constructor that takes the screen to go back to
  */
 public record ModDescriptor(String id, Version version, String name, String description, List<String> authors,
+                            About about, String config,
                             List<VersionRange> minecraft, Map<String, VersionRange> depends, String forge,
                             Map<String, List<String>> entrypoints, List<String> hooks, List<String> provides,
                             List<String> mixins, String accessWidener, List<String> transformers, int javaVersion,
@@ -33,16 +37,29 @@ public record ModDescriptor(String id, Version version, String name, String desc
     public static final String FILE = "lich.mod.json";
     public static final List<String> ENTRYPOINTS = List.of("preLaunch", "init", "client");
     /** What a {@code versions} entry may set; anything else is rejected, so a typo can't silently drop a Mixin. */
-    private static final List<String> VERSION_PART_KEYS = List.of("entrypoints", "hooks", "provides", "mixins", "accessWidener");
+    private static final List<String> VERSION_PART_KEYS = List.of("entrypoints", "hooks", "provides", "mixins", "accessWidener",
+            "config");
     private static final Pattern ID = Pattern.compile("[a-z][a-z0-9_-]{1,63}");
+
+    /**
+     * What the player reads about the mod. Only shown, so nothing here can keep a mod from loading but a wrong type.
+     *
+     * @param website the mod's page, or empty
+     * @param issues  where to report bugs, or empty; crash reports point there too
+     * @param license its license's name, or empty
+     * @param credits lines of free text
+     * @param icon    path of an image in the jar, or {@code null}
+     */
+    public record About(String website, String issues, String license, List<String> credits, String icon) {
+    }
 
     /**
      * The parts of a multi-version jar that only one Minecraft version uses (its Mixin configs, entrypoints
      * and access widener are compiled against that version's SRG names). Lists add to the top-level ones;
-     * an access widener here replaces the top-level one.
+     * an access widener or config screen here replaces the top-level one.
      */
     public record VersionPart(Map<String, List<String>> entrypoints, List<String> hooks, List<String> provides,
-                              List<String> mixins, String accessWidener) {
+                              List<String> mixins, String accessWidener, String config) {
     }
 
     /** Whether the whitelist accepts Minecraft {@code minecraft}. */
@@ -66,7 +83,7 @@ public record ModDescriptor(String id, Version version, String name, String desc
             }
         }
         if (part == null) {
-            return versions.isEmpty() ? this : withParts(entrypoints, hooks, provides, mixins, accessWidener);
+            return versions.isEmpty() ? this : withParts(entrypoints, hooks, provides, mixins, accessWidener, config);
         }
         Map<String, List<String>> mergedEntrypoints = new LinkedHashMap<>();
         for (String kind : ENTRYPOINTS) {
@@ -76,12 +93,13 @@ public record ModDescriptor(String id, Version version, String name, String desc
             }
         }
         return withParts(mergedEntrypoints, concat(hooks, part.hooks()), concat(provides, part.provides()),
-                concat(mixins, part.mixins()), part.accessWidener() != null ? part.accessWidener() : accessWidener);
+                concat(mixins, part.mixins()), part.accessWidener() != null ? part.accessWidener() : accessWidener,
+                part.config() != null ? part.config() : config);
     }
 
     private ModDescriptor withParts(Map<String, List<String>> entrypoints, List<String> hooks, List<String> provides,
-                                    List<String> mixins, String accessWidener) {
-        return new ModDescriptor(id, version, name, description, authors, minecraft, depends, forge, entrypoints,
+                                    List<String> mixins, String accessWidener, String config) {
+        return new ModDescriptor(id, version, name, description, authors, about, config, minecraft, depends, forge, entrypoints,
                 hooks, provides, mixins, accessWidener, transformers, javaVersion, Map.of());
     }
 
@@ -167,11 +185,16 @@ public record ModDescriptor(String id, Version version, String name, String desc
             }
             versions.put(entry.getKey(), new VersionPart(entrypoints(part, id, key + ".entrypoints"),
                     strings(part.get("hooks"), key + ".hooks"), strings(part.get("provides"), key + ".provides"),
-                    strings(part.get("mixins"), key + ".mixins"), string(part, "accessWidener", null)));
+                    strings(part.get("mixins"), key + ".mixins"), string(part, "accessWidener", null),
+                    string(part, "config", null)));
         }
 
-        return new ModDescriptor(id, version, string(root, "name", id), string(root, "description", ""),
-                strings(root.get("authors"), "authors"), minecraft, depends, forge, entrypoints(root, id, "entrypoints"),
+        About about = new About(string(root, "website", ""), string(root, "issues", ""), string(root, "license", ""),
+                strings(root.get("credits"), "credits"), string(root, "icon", null));
+
+        return new ModDescriptor(id, version, string(root, "name", id),
+                String.join("\n", strings(root.get("description"), "description")),
+                strings(root.get("authors"), "authors"), about, string(root, "config", null), minecraft, depends, forge, entrypoints(root, id, "entrypoints"),
                 strings(root.get("hooks"), "hooks"), strings(root.get("provides"), "provides"),
                 strings(root.get("mixins"), "mixins"), string(root, "accessWidener", null),
                 strings(root.get("transformers"), "transformers"), integer(root, "javaVersion", 0), versions);

@@ -1,0 +1,16 @@
+/* The logo's navy for the header, and the purple of Lich's badge in the mods screen for links. */
+:root {
+  --md-primary-fg-color: #1e2a3a;
+  --md-primary-fg-color--light: #2f4058;
+  --md-primary-fg-color--dark: #131b26;
+}
+
+[data-md-color-scheme="default"] {
+  --md-typeset-a-color: #6b3fc4;
+  --md-accent-fg-color: #8a5be0;
+}
+
+[data-md-color-scheme="slate"] {
+  --md-typeset-a-color: #b98cff;
+  --md-accent-fg-color: #d3b5ff;
+}

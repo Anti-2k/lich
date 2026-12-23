@@ -85,12 +85,12 @@ public final class ProfileInstaller {
         return install(mc, root, jvmFlags, libraries, null);
     }
 
-    /** {@link #install(String, Path, List, Map)} with a given Forge build (one Lich supports; null: the default one). */
+    /** {@link #install(String, Path, List, Map)} with a given Forge build (one Lich is tested with; null: the default one). */
     static Path install(String mc, Path root, List<String> jvmFlags, Map<String, Path> libraries, String forgeBuild)
             throws IOException {
         String forgeVersion = forgeBuild != null ? forgeBuild : PrismInstance.FORGE_VERSIONS.get(mc);
-        if (forgeBuild != null && !PrismInstance.supportsForge(mc, forgeBuild)) {
-            throw new IllegalArgumentException("Lich doesn't support Forge " + forgeBuild + " for Minecraft " + mc);
+        if (forgeBuild != null && !PrismInstance.testedWithForge(mc, forgeBuild)) {
+            throw new IllegalArgumentException("No dev profile for Forge " + forgeBuild + " on Minecraft " + mc + ": Lich isn't tested with it");
         }
         JsonArray libraryList = new JsonArray();
         for (Map.Entry<String, Path> library : libraries.entrySet()) {

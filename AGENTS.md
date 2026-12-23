@@ -10,7 +10,8 @@ matching page there too. The guide is published to GitHub Pages from `main` (`mk
 a new page goes in `mkdocs.yml`'s `nav`, links leaving `docs/modding/` use full GitHub URLs, and the strict build
 (`pip install -r docs/requirements.txt`, `mkdocs build`) fails on broken links. **`DOCS.md` is the source of truth** for the design, the decisions
 already made (own LaunchWrapper, SRG runtime namespace, client only, public-server safety) and the phased
-roadmap. Read it before starting a phase, and update it when a decision changes or a **(verify)** item gets
+roadmap. The logo is `docs/modding/img/lich.svg` and `lich-white.svg` (README, docs site); the tile in the mods screen and the site's
+favicon are 32x32 PNGs of it (`versions/shared/api/src/main/resources/assets/lich/logo.png`). Read DOCS.md before starting a phase, and update it when a decision changes or a **(verify)** item gets
 checked. Code comments cite it by section (`DOCS.md §2.5`), so keep its section numbers stable. If the
 README's support tables change (a new version, platform or loader), update them too.
 
@@ -40,7 +41,7 @@ README's support tables change (a new version, platform or loader), update them 
 # Through Lich on Java 25, without Forge (lich) or with it (lich-forge). Every profile but vanilla first
 # writes lich-<mc>, forge-<mc> and lich-forge-<mc> into run/cache (:installer:installDevProfile)
 ./gradlew :devlaunch:runGame "-Plich.profile=lich-forge" "-Plich.mc=1.7.10" "-Plich.gameJavaHome=<JDK 25 home>"
-# 1.12.2 has three supported Forge builds (14.23.5.2859 recommended, the default; 14.23.5.2860; 14.23.5.2864 latest): pick one for the
+# 1.12.2 has dev profiles for the three Forge builds Lich is tested with (14.23.5.2859 recommended, the default; 14.23.5.2860; 14.23.5.2864 latest): pick one for the
 # forge-1.12.2 and lich-forge-1.12.2 profiles with -Plich.forge
 ./gradlew :devlaunch:runGame "-Plich.profile=lich-forge" "-Plich.mc=1.12.2" "-Plich.forge=14.23.5.2864" "-Plich.gameJavaHome=<JDK 25 home>"
 # Join a server straight away, or just print the command
@@ -114,11 +115,11 @@ compat/             jdk (removed-API shims, reflection compat), asm (ASM 5 on AS
 api/                public version-neutral Lich API
 versions/<mc>/      compat-mc, compat-forge, api; Gradle projects are named v1_8_9-compat-mc etc. (1.7.10, 1.8.9, 1.12.2)
 versions/shared/    compat-mc (project shared-compat-mc): game fixes identical in several versions
-                    (the sound and shutdown races: 1.8.9 and 1.12.2; branding and the mods screen: all three);
+                    (the sound and shutdown races: 1.8.9 and 1.12.2; branding, the loading screen's logo, crash reports and the mods screen: all three);
                     api: sources the per-version api projects compile (no project of its own)
 mods/               first-party Lich mods, not part of the runtime
 tools/              devlaunch, installer; git-hooks (local guard against jars and private names, see Conventions)
-test/               testmod, multimod, harness
+test/               testmod, multimod, demomod, harness
 mcdev/              included build: remap-core and the dev.lich.mod Gradle plugin (Minecraft with MCP names
                     to compile against, refmaps, reobfuscation to SRG) for Lich mods and the api projects
 ```
@@ -138,7 +139,8 @@ Working so far:
 - `remap`: the vanilla profile's obf → SRG remapper. `loader`, `api` and the `versions/<mc>/api` projects: Lich
   mods (`lich.mod.json`, entrypoints, hooks woven on demand); a full client mod runs on them. `mixin-provider`: the Mixin
   Lich mods run on, started only when Lich mods are installed. `testmod`: a Lich mod for 1.8.9 that touches every
-  part of the loader (`:testmod:installDev`). `multimod`: one jar for 1.7.10, 1.8.9 and 1.12.2, built with the plugin's
+  part of the loader (`:testmod:installDev`). `demomod`: does nothing but fill in its page in the mods screen (1.7.10).
+  `multimod`: one jar for 1.7.10, 1.8.9 and 1.12.2, built with the plugin's
   multi-version mode (`lich { minecraft("1.7.10", "1.8.9", "1.12.2") }`, DOCS.md §5.1); its build fails if a shared class
   links differently between versions. Try it without touching a mods folder through
   `--jvm-arg -Dlich.devMods=<jar>` in `-Plich.args`.
@@ -209,7 +211,8 @@ get back the SHA-1 signatures current JDKs ignore (`LegacySignatures`).
   needs it to run on Java 25. Improvements go in a Lich mod, and
   whatever those mods need from the game becomes a hook in the API, woven only when a loaded mod
   declares it (§5.2). With no Lich mods, the game plays exactly as vanilla or Forge does on Java 8. The
-  exceptions are the branding lines (main menu, F3 and FML's branding) and the mods screen with its button (§0).
+  exceptions are the branding lines (main menu, F3 and FML's branding), the logo on Forge's loading screen, Lich's parts of crash reports and the mods
+  screen with its buttons (§0).
 - The version lives in `gradle.properties` (and `mcdev/gradle.properties`); everything shown to players reads it
   from the jars' `Implementation-Version`.
 - **Server safety** (DOCS.md §6): Lich core never touches movement/physics, the tick timer,

@@ -11,6 +11,9 @@ dependencies {
     testRuntimeOnly(project(":loader"))
     // The game's log4j, from its class path at runtime.
     compileOnly(libs.log4j.api.legacy)
+    // Lich's logo on Forge's loading screen; the calls are the same in LWJGL 2.
+    compileOnly(libs.lwjgl3.asProvider())
+    compileOnly(libs.lwjgl3.opengl)
     testRuntimeOnly(libs.log4j.api.legacy)
     testImplementation(libs.asm)
     testImplementation(libs.asm.tree)

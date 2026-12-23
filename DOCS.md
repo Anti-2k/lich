@@ -19,13 +19,14 @@ jars before building on them. Dates are when a finding was made or a decision ta
 | LaunchWrapper | Lich has its own. RetroFuturaBootstrap and lwjgl3ify are references for behavior; code is only taken where the licenses allow it. |
 | Forge mods | They load through real Forge in Forge's own format (`@Mod` + `mcmod.info`), patched at load time, and are meant to behave as they do on Java 8 without changes or Lich-specific setup. Lich's hooks stay out of their way: with no Lich mods, none is woven. |
 | Lich mods | Their own format (`lich.mod.json`), with or without Forge. |
-| Game versions | 1.7.10 (Forge `10.13.4.1614`), 1.8.9 (Forge `11.15.1.2318`) and 1.12.2 (Forge `14.23.5.2859`, the recommended build, `14.23.5.2860`, which most Modrinth packs pin, and `14.23.5.2864`, the latest; all three are tested, the installer adds the recommended one and keeps the others). Version-specific code stays isolated in `versions/<mc>/`. |
+| Game versions | 1.7.10 (Forge `10.13.4.1614`), 1.8.9 (Forge `11.15.1.2318`) and 1.12.2 (Forge `14.23.5.2859`, the recommended build, `14.23.5.2860`, which most Modrinth packs pin, and `14.23.5.2864`, the latest; all three are tested, the installer adds the recommended one and keeps the others). Any other build of the same lines (`10.13.4.x`, `11.15.1.x`, `14.23.5.x`) is accepted too (2026-12-24): Lich warns in the log's first lines, and after a crash or a failed start names the recommended build (`ForgeBuilds`). 10.13.4.1448, 11.15.1.1722 and 14.23.5.2768 reach the main menu; no more was tried on them. Version-specific code stays isolated in `versions/<mc>/`. |
 | Side | Client, plus the integrated singleplayer server that ships in the client jar. Joining a public server should look and behave like a normal client (§6). |
 | Java | 25 for Lich and Lich mods. Forge mods stay Java 8 bytecode. |
 | Game logic | Core touches the game where Java 25 needs it to (JDK/ASM redirects, reflection compat, fixes for bugs Java 25 exposes such as the sound race). With no Lich mods the game plays as vanilla or Forge does on Java 8. |
 | Hooks | Lich mods get hooks as deep as the game allows (§5.2): events, replaceable subsystems, Mixins, access wideners, raw transformers, so mods have as much control as they need. A hook is woven only when a loaded mod asks for it. |
-| Branding | Lich's lines where the game says what it runs on. Under Forge, two lines take the place of FML's Forge version line and mod count in its branding list (main menu, F3, crash reports): `Lich <version> with Forge <forge version> on Java <n>` and `Lich: <n> mods loaded, Forge: <m> mods loaded`. In the vanilla profile, the main menu shows `Minecraft <mc>`, `Lich <version> on Java <n>` and `<n> mods loaded`, top to bottom, and F3's right column has the last two where Forge puts its list. Text only; the brand servers see stays `vanilla`/`fml,forge` (§6.2). |
-| Mods screen | Lich has its own (2026-12-24), the same in both profiles: every mod with its loader, a search field and the selected mod's details. In the vanilla profile the main menu gets a Mods button where Forge's is. Under Forge the screen takes the place of FML's mod list (and of 1.7.10's unfinished Mod Options) after `GuiOpenEvent`, so a mod's own mod list still wins, and it keeps the Forge mods' logos and config screens. `-Dlich.modsScreen=forge` keeps FML's; the harness runs with it, to compare like with like. The screen is in the per-version API jars (`dev.lich.api.impl.screen`), the patches that open it in `shared-compat-mc` (`ModsScreenPatches`): they need no Mixin, which only runs with Lich mods. |
+| Branding | Lich's lines where the game says what it runs on. Under Forge, two lines take the place of FML's Forge version line and mod count in its branding list (main menu, F3, crash reports): `Lich <version> with Forge <forge version> on Java <n>` and `Lich: <n> mods loaded, Forge: <m> mods loaded`. In the vanilla profile, the main menu shows `Minecraft <mc>`, `Lich <version> on Java <n>` and `<n> mods loaded`, top to bottom, and F3's right column has the last two where Forge puts its list. The brand servers see stays `vanilla`/`fml,forge` (§6.2). Forge's loading screen has Lich's skull bottom left, across from Forge's logo, in the screen's text color (`SplashPatch`, 2026-12-24; the same screen and one patch in all three versions). No progress bar for Lich mods: their `init` runs right before that screen opens and `client` after it closes. The vanilla profile's loading screen is untouched. |
+| Mods screen | Lich has its own (2026-12-24), the same in both profiles: laid out like Mod Menu: Lich itself first, with its logo (`assets/lich/logo.png`; the mod counts leave it out), then every mod with its icon, loader and first lines, a search field, and the selected mod's page as its author writes it (description, what it requires, credits, license, and Config, Website and Issues buttons; §5.1). In the vanilla profile the main menu and the pause menu get a Mods button where Forge's are. Under Forge the screen takes the place of FML's mod list (and of 1.7.10's unfinished Mod Options) after `GuiOpenEvent`, so a mod's own mod list still wins, and it keeps the Forge mods' logos and config screens. `-Dlich.modsScreen=forge` keeps FML's; the harness runs with it, to compare like with like. The screen is in the per-version API jars (`dev.lich.api.impl.screen`), the patches that open it in `shared-compat-mc` (`ModsScreenPatches`): they need no Mixin, which only runs with Lich mods. |
+| Crash reports | Lich adds two parts (2026-12-24), in both profiles: a diagnosis under the stack trace (the kind of error, the Lich or Forge mod it leads to and why, others involved, what to try), and at the end what runs and a table of the Lich mods. It names a mod for a reason only: the error names it, its code or merged Mixin method is in the trace, or the game was working on its entity or block; Mixins on the classes nearby are listed as a hint, and running out of memory blames no one. `shared-compat-mc`'s `crash` package: classes are looked up as files, never loaded, and an error in it leaves the game's own report as it was. |
 | Releases | The first public release is 0.3.0. Lich's version (`gradle.properties`) is what Prism's component list, the boot log line, the branding and the installer show. |
 
 ---
@@ -652,9 +653,9 @@ Three commons-compress behaviors needed working around (`Pack200Test` covers the
   `lich-installer-<version>.jar`: a Swing window when double-clicked, a command line with arguments (`--help`).
   It creates an instance (Minecraft, LWJGL 2 and Forge components; Prism fetches their metadata on first load) or
   adds Lich to an existing one, and then:
-  - **Forge**: the instance gets the build Lich supports (`PrismInstance.FORGE_VERSIONS`, §0; for 1.12.2 the recommended
-    `14.23.5.2859`, and `14.23.5.2860` and `14.23.5.2864` are kept as they are: `FORGE_ALSO`). If Forge is missing it's added right after
-    Minecraft (unless the person opts out). Another Forge build gets switched, after asking (`--yes` on the command
+  - **Forge**: if it's missing, the recommended build (`PrismInstance.FORGE_VERSIONS`, §0) is added right after Minecraft
+    (unless the person opts out). An instance's own build stays if it's from the same release line (`acceptsForge`), with a
+    note if Lich isn't tested with it. A build from an older line gets switched, after asking (`--yes` on the command
     line), and Prism's cached metadata of the old build is dropped.
   - **Refuses**: Minecraft versions other than 1.7.10/1.8.9/1.12.2, Fabric, Legacy Fabric, Quilt, NeoForge, and Prism's
     `org.lwjgl3` component (two LWJGL 3s in one JVM, §2.5). LiteLoader is allowed.
@@ -700,6 +701,8 @@ today and what is still reserved (`provides`, raw `transformers`).
   "version": "1.0.0",
   "name": "Example Mod",
   "authors": ["..."],
+  "website": "...", "issues": "...", "license": "...", "credits": ["..."], "icon": "assets/examplemod/icon.png",
+  "config": "dev.example.lich.ConfigScreen",           // a GuiScreen, opened from the mods screen
   "minecraft": "1.8.9",                 // a whitelist: "1.8.9", ["1.7.10", "1.8.9"] or ">=1.7.10 <1.9"
   "depends": {
     "lich": ">=0.4",
@@ -728,7 +731,7 @@ today and what is still reserved (`provides`, raw `transformers`).
   `dev.lich.api` alone, or game code whose SRG names didn't change between the versions (many did, with 1.8's
   `BlockPos`, block states and renderer). The rest goes in `versions`, keyed by exact versions the whitelist
   accepts. A version's part may set `entrypoints`, `hooks`, `provides` and `mixins`, which are added to the
-  top-level ones, and `accessWidener`, which replaces the top-level one. Any other key is an error, so a typo
+  top-level ones, and `accessWidener` and `config`, which replace the top-level one. Any other key is an error, so a typo
   can't silently drop a Mixin. The loader merges in the running version's part before resolving
   (`ModDescriptor.forMinecraft`), so `provides` conflicts and everything after see the mod as it is on this
   version.
@@ -956,6 +959,8 @@ differ by 1 ulp between JDKs **(verify)**.
       ship them. Ultimate Warfare (CodeChickenCore's DepLoader: CodeChickenLib, ForgeMultipart, and bspkrsCore from
       bspk.rs, which also opens an error dialog on the desktop) and Eldritch Revolution (Thaumcraft's loader: Baubles
       from a dead Dropbox link). Not Lich problems; they'd need those jars added to the pack's `setup`.
+- **Demo mod** (`test/demomod`, 1.7.10): does nothing in the game. It fills in every field the mods screen shows, and its
+  config screen has a button that crashes the game, to look at the crash report. `:demomod:installDev`.
 - **Multimod** (`test/multimod`): one jar for 1.7.10, 1.8.9 and 1.12.2 (§5.1). Shared code, plus a Mixin, a widener and
   an entrypoint per version, each logging a `Lich multimod:` line. The 1.12.2 part declares every hook and listens to every
   event, logging the first firing of each, so a launch log shows which of the 20 hook Mixins apply (a Mixin that can't find
@@ -977,7 +982,7 @@ differ by 1 ulp between JDKs **(verify)**.
     is a copy of ModularWarfare under the wrong name; the real one goes in through `setup`).
   - Broken without Lich, so `skip`ped: **NanoMagic** (a mod's own crash in the creative search tab, on Forge too),
     **RLCraft 2.9.3** (a malformed Recurrent Complex jar Java 25 rejects with or without Lich) and **Enigmatica 2
-    Expert** (Cleanroom-only mods, §8). MasterTech: Hollow Beginning was dropped: its mods come from a list on GitHub
+    Expert** (Cleanroom-only mods, §8; no longer in `packs.json`). MasterTech: Hollow Beginning was dropped: its mods come from a list on GitHub
     the authors keep changing, and with OptiFine in that list the pack fails on Forge too.
   - Also checked by hand: vanilla and Forge (2859, 2860, 2864) on Java 8 and Lich, the menu and branding of both
     profiles, a Prism instance made by the installer on a real account (`lich-forge-1.12.2`), and
@@ -1021,20 +1026,17 @@ differ by 1 ulp between JDKs **(verify)**.
 | 4. Forge mods ✅ | Mixin provider, redirect table, reflection compat, JDK shims, modpack harness (§7) | Done: whole modpacks join and play on Lich with the same mixins applied as on Java 8 |
 | 5. Lich mods ✅ | `remap`, `loader`, `lich.mod.json`, `api` (lifecycle, events, HUD, keybinds, config; hooks woven on demand, §5.2), FML-hiding, dual jars | Done on both versions, with and without Forge |
 | 6. LWJGL 3 🟡 | `compat-lwjgl2` + redirects | Windows x64 done (§2.5). Left: Linux (X11, Wayland), macOS Apple Silicon, controllers |
-| 7. Ship 🟡 | Installer, Prism pack, docs, compat list, mod-dev docs and template | 0.3.0: Prism installer (§4.6), README tables, in-game branding. 0.3.1: multi-version Lich mod jars (§5.1). 0.4.0: Minecraft 1.12.2. 0.4.1: compat-lwjgl2 WindowBackend, devlaunch `-Plich.gameDir`. 0.4.2: UniMixins and its mods run on Lich's Mixin when Lich mods are installed. Mod developer guide in `docs/modding` (2026-11-03). Left: other launchers, publishing the API and the Gradle plugin (a mod is still a module in a Lich checkout), project template |
+| 7. Ship 🟡 | Installer, Prism pack, docs, compat list, mod-dev docs and template | 0.3.0: Prism installer (§4.6), README tables, in-game branding. 0.3.1: multi-version Lich mod jars (§5.1). 0.4.0: Minecraft 1.12.2. 0.4.1: compat-lwjgl2 WindowBackend, devlaunch `-Plich.gameDir`. 0.4.2: UniMixins and its mods run on Lich's Mixin when Lich mods are installed. 0.5.0: Mods screen with mods' own pages, crash diagnosis, any Forge build of the tested lines, logo on Forge's loading screen. Mod developer guide in `docs/modding` (2026-11-03). Left: other launchers, publishing the API and the Gradle plugin (a mod is still a module in a Lich checkout), project template |
 | 1.12.2 ✅ | `versions/1.12.2/{compat-forge,compat-mc,api}`, Forge 14.23.5.2859, 14.23.5.2860 and 14.23.5.2864 (§0, §2.4), installer, `multimod` on all three versions | 0.4.0: vanilla and Forge on Java 25, eleven modpacks through the harness (§7), installer and a real Prism instance (2026-11-07). Left: Forge baselines for those packs, public servers, Linux and macOS |
 
 Note on startup: Java 25's AOT cache (JEP 483/514/515) doesn't cache classes from custom class loaders,
 so it helps little here. Cache *transformed class bytes* on disk instead (in `loader`).
 
-For later, undecided: **Cleanroom's relauncher.** `cleanroom-relauncher` (Enigmatica 2 Expert 1.93a ships it) is a coremod
-that downloads a JDK and Cleanroom into `~/.cleanroom` during FML's coremod discovery and restarts the game on them,
-while the first JVM waits. Under Lich that means a player silently ends up on Cleanroom instead, with nothing telling
-them. The harness only removes the jar from that pack's test copy (`setup.remove`). Whether Lich should stop or warn
-about it is open: stopping it changes what a pack does, which §0's "core doesn't change the game" argues against.
-Without the relauncher, that pack still doesn't load on Lich or on Forge (found 2026-11-07): it ships Cleanroom-only
-builds (`ModType: CRL` in the manifest) of CodeChickenLib ("CodeChickenLib CRE" 3.3.8), Fugue and Scalar Legacy,
-compiled for Java 21 and 25, which FML's discovery can't read. FML then reports CodeChickenLib missing.
+Not planned: **Cleanroom support** (decided 2026-12-24). Cleanroom is a replacement for Forge 1.12.2 that runs on modern Java,
+so it does the job Lich does; a player picks one or the other. Packs built for it (Enigmatica 2: Expert 1.93a) ship builds
+only Cleanroom loads (`ModType: CRL` in the manifest, Java 21 and 25 class files, which FML's discovery can't read), so they
+load on neither Forge nor Lich. `cleanroom-relauncher`, a coremod in such packs, restarts the game on Cleanroom, and Lich
+leaves it alone: the player ends up on Cleanroom, as the pack intends.
 
 ---
 

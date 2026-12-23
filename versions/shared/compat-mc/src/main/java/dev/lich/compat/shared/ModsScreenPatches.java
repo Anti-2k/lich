@@ -17,7 +17,7 @@ import org.objectweb.asm.tree.VarInsnNode;
 
 /**
  * The ways to Lich's mods screen ({@code dev.lich.api.impl.screen.ModsScreen}, in the version's API jar). In the vanilla
- * profile the main menu gets a Mods button like Forge's. Under Forge, whose menus have their buttons already, the
+ * profile the main menu and the pause menu get a Mods button like Forge's. Under Forge, whose menus have their buttons already, the
  * screen takes the place of FML's mod list ({@link ModsScreens}).
  */
 public final class ModsScreenPatches {
@@ -30,7 +30,56 @@ public final class ModsScreenPatches {
 
     public static CompatTransformer.Builder register(CompatTransformer.Builder builder, boolean forge) {
         return forge ? builder.patch("net.minecraft.client.Minecraft", new OpenedScreen())
-                : builder.patch(BrandingPatches.MAIN_MENU, new MenuButton());
+                : builder.patch(BrandingPatches.MAIN_MENU, new MenuButton())
+                        .patch("net.minecraft.client.gui.GuiIngameMenu", new PauseButton());
+    }
+
+    /**
+     * In the pause menu, {@code initGui} ends with {@code ModsButton.addToPauseMenu(this, buttonList)} and
+     * {@code actionPerformed} starts with {@code ModsButton.clickedInPauseMenu(this, button)}.
+     */
+    static final class PauseButton implements ClassPatch {
+        /** {@code initGui}. */
+        private static final String INIT = "func_73866_w_";
+
+        @Override
+        public boolean apply(ClassNode node) {
+            MethodNode init = null;
+            MethodNode action = null;
+            for (MethodNode method : node.methods) {
+                if (method.name.equals(INIT) && method.desc.equals("()V")) {
+                    init = method;
+                }
+                if (method.name.equals(MenuButton.ACTION) && method.desc.equals("(L" + BUTTON + ";)V")) {
+                    action = method;
+                }
+            }
+            if (init == null || action == null) {
+                return false;
+            }
+            for (AbstractInsnNode insn : init.instructions.toArray()) {
+                if (insn.getOpcode() == Opcodes.RETURN) {
+                    InsnList add = new InsnList();
+                    add.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    add.add(new VarInsnNode(Opcodes.ALOAD, 0));
+                    add.add(new FieldInsnNode(Opcodes.GETFIELD, node.name, MenuButton.BUTTON_LIST, "Ljava/util/List;"));
+                    add.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MODS_BUTTON, "addToPauseMenu",
+                            "(L" + SCREEN + ";Ljava/util/List;)V", false));
+                    init.instructions.insertBefore(insn, add);
+                }
+            }
+            action.instructions.insert(clicked("clickedInPauseMenu"));
+            return true;
+        }
+    }
+
+    /** {@code ModsButton.<method>(this, button)}, for {@code actionPerformed(button)}. */
+    private static InsnList clicked(String method) {
+        InsnList clicked = new InsnList();
+        clicked.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        clicked.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        clicked.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MODS_BUTTON, method, "(L" + SCREEN + ";L" + BUTTON + ";)V", false));
+        return clicked;
     }
 
     /**
@@ -88,12 +137,7 @@ public final class ModsScreenPatches {
                 }
             }
 
-            InsnList clicked = new InsnList();
-            clicked.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            clicked.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            clicked.add(new MethodInsnNode(Opcodes.INVOKESTATIC, MODS_BUTTON, "clicked",
-                    "(L" + SCREEN + ";L" + BUTTON + ";)V", false));
-            action.instructions.insert(clicked);
+            action.instructions.insert(clicked("clicked"));
             return true;
         }
 

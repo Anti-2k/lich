@@ -9,7 +9,7 @@ what a mod changes, and what a mod does is between its author, its players and t
 ## What Lich itself never changes
 
 With no Lich mods installed, the game is byte for byte what vanilla or Forge would run on Java 25, apart from the
-branding lines and the Mods screen. Lich's core and its hooks never change:
+branding lines, its logo on Forge's loading screen, Lich's parts of crash reports and the Mods screen with its buttons. Lich's core and its hooks never change:
 
 - player movement and physics code;
 - the 20 TPS client tick timer;
@@ -19,7 +19,7 @@ branding lines and the Mods screen. Lich's core and its hooks never change:
 - `MathHelper` (its sine table is part of the physics, so the client's movement stays vanilla's);
 - keep-alive handling and entity interaction.
 
-What Lich does change for itself stays on the client: rendering and GUI (the branding lines, the Mods screen), audio, resource loading,
+What Lich does change for itself stays on the client: rendering and GUI (the branding lines, the loading screen's logo, the Mods screen), crash reports, audio, resource loading,
 client-only caches, threading of client-only work, memory use and garbage collection.
 
 ## Identity

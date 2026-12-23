@@ -90,22 +90,6 @@
     "memoryMb": 6144,
     "skip": "its Recurrent Complex 1.4.8.4 jar is malformed: its shadow package sits at ivorius/reccomplex//shadow and 1258 class references say \"//\", which Java 8 tolerated and Java 25 rejects (ClassFormatError), so it fails to load there with or without Lich"
   },
-  "enigmatica-2-expert": {
-    "name": "Enigmatica 2: Expert 1.93a",
-    "mc": "1.12.2",
-    "forge": "14.23.5.2860",
-    "source": {
-      "type": "ftb",
-      "namespace": "curseforge",
-      "pack": "282744",
-      "version": "9088147"
-    },
-    "setup": {
-      "remove": ["mods/!cleanroom-relauncher-1.1.4.jar"]
-    },
-    "memoryMb": 8192,
-    "skip": "a Cleanroom pack: its cleanroom-relauncher restarts the game on Cleanroom, and without it the Cleanroom-only builds of CodeChickenLib, Fugue and Scalar Legacy (Java 21 and 25 class files) don't load on Forge or Lich (DOCS.md §8). Kept for testing Cleanroom support later"
-  },
   "sevtech-ages": {
     "name": "SevTech: Ages 3.2.3",
     "mc": "1.12.2",

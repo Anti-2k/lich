@@ -14,6 +14,12 @@ and then decides whether and in what order to load the mod. The code that does i
   "name": "Example Mod",
   "description": "What it does, in a sentence.",
   "authors": ["Someone"],
+  "website": "https://example.dev",
+  "issues": "https://example.dev/issues",
+  "license": "MIT",
+  "credits": ["Someone else, for the icon"],
+  "icon": "assets/examplemod/icon.png",
+  "config": "dev.example.ConfigScreen",
   "minecraft": "1.8.9",
   "depends": {
     "lich": ">=0.3",
@@ -43,8 +49,14 @@ out of a real file.
 | `id` | string | yes | 2 to 64 characters of `a-z`, `0-9`, `_`, `-`, starting with a letter. Unique across installed mods |
 | `version` | string | yes | Dotted numbers, see [Versions](#versions-and-version-ranges) |
 | `name` | string | no | Display name. Defaults to the id |
-| `description` | string | no | Defaults to empty |
+| `description` | string or list of strings | no | Free text; a list is one line each. See [The mod's page](#the-mods-page-in-the-mods-screen) |
 | `authors` | string or list of strings | no | |
+| `website` | string | no | An `http(s)` link. Gives the mod a Website button |
+| `issues` | string | no | An `http(s)` link to report bugs at. Gives the mod an Issues button, and crash reports name it |
+| `license` | string | no | The license's name |
+| `credits` | string or list of strings | no | Free text, one line each |
+| `icon` | string | no | Path of a PNG in the jar |
+| `config` | string | no | The class of the mod's config screen, see [`config`](#config) |
 | `minecraft` | string or list of strings | yes | The Minecraft versions the jar runs on, a **whitelist**, see below |
 | `depends` | object | no | Other mods, `lich`, `minecraft`, and `forge` |
 | `entrypoints` | object | no | `preLaunch`, `init`, `client`, each a class name or a list of them |
@@ -61,12 +73,56 @@ the same.
 
 **Unknown top-level keys are ignored**, so a typo in `"hooks"` (say `"hook"`) is *not* reported and the mod loads
 without it. Two places are strict instead: entrypoint kinds and the keys of a `versions` part. An unknown kind of
-entrypoint, or a key in a `versions` part other than the five it may set, is a loading error.
+entrypoint, or a key in a `versions` part other than the six it may set, is a loading error.
+
+### The mod's page in the Mods screen
+
+The Mods screen (main menu and pause menu, with and without Forge) lists every mod with its icon, name and the first
+paragraph of its `description`. The selected mod's page has the icon, name, version, authors and buttons on top. Below
+them runs the text: the description, what the mod requires (`minecraft`, and `depends` in words: `Lich 0.5 or newer`),
+`credits` and `license`. Everything is optional, and what a mod leaves out isn't shown.
+
+```json
+"description": [
+  "What the mod does, in a sentence. The list shows this paragraph.",
+  "",
+  "Then whatever you like, in as many lines as you like.",
+  "- the screen wraps long lines",
+  "- § color codes work"
+]
+```
+
+- **Icon**: a square PNG, 64x64 or 128x128 for example; it's drawn 32 GUI pixels wide. A picture more than one and a half times as wide
+  as it's high is shown as a banner above the name instead. Without one, the mod gets a colored tile with its first letter.
+- `test/demomod` is a mod that does nothing but fill all of this in.
+
+These fields came with Lich 0.5.0. Older versions ignore them, with two exceptions they refuse to load: a `description`
+that is a list, and `config` inside a `versions` part. A mod that uses either should ask for a newer Lich in `depends`.
 
 ### `id`
 
 The id is how other mods name you in `depends`, how Lich reports you in errors and in `Lich.mod(id)`. Two jars with
 the same id are an error ("Mod X is installed twice: a.jar and b.jar"). Pick it once and keep it.
+
+### `config`
+
+The class of the mod's config screen, which the Config button in the Mods screen opens. It extends `GuiScreen` and has a
+public constructor that takes the screen to go back to:
+
+```java
+public final class ConfigScreen extends GuiScreen {
+    private final GuiScreen parent;
+
+    public ConfigScreen(GuiScreen parent) {
+        this.parent = parent;
+    }
+    // ... and the Done button: mc.displayGuiScreen(parent);
+}
+```
+
+Lich loads the class when the button is clicked, not before. If that fails, the button turns gray and the log says why.
+In a jar for several Minecraft versions, a `versions` part can name a screen of its own (`"config"` there replaces
+the top-level one).
 
 ### `minecraft`
 

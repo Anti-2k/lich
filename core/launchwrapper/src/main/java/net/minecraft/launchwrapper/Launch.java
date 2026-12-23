@@ -26,6 +26,7 @@ public class Launch {
             new Launch().launch(args);
         } catch (Exception e) {
             LogWrapper.log(Level.ERROR, e, "Unable to launch");
+            LaunchCore.launchFailed();
             System.exit(1);
         }
     }

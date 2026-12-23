@@ -192,6 +192,7 @@ class BrandingPatchesTest {
         assertFalse(new BrandingPatches.DrawnDebugText().apply(node));
         assertFalse(new ModsScreenPatches.MenuButton().apply(node));
         assertFalse(new ModsScreenPatches.OpenedScreen().apply(node));
+        assertFalse(new ModsScreenPatches.PauseButton().apply(node));
     }
 
     /** A class with one static method made by {@code body}, patched, loaded, and that method. */

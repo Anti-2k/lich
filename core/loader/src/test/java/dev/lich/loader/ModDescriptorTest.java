@@ -116,4 +116,32 @@ class ModDescriptorTest {
         assertThrows(IllegalArgumentException.class, () -> ModDescriptor.parse(
                 json("\"1.8.9\"", "\"versions\": {\"1.8.9\": []}")));
     }
+
+    @Test
+    void whatTheModsScreenShows() {
+        ModDescriptor descriptor = ModDescriptor.parse(json("\"1.8.9\"", """
+                "description": ["First line.", "", "Third line."],
+                "website": "https://example.dev", "issues": "https://example.dev/issues", "license": "MIT",
+                "credits": "Someone, for the icon", "icon": "assets/example/icon.png", "config": "dev.example.Config\""""));
+        assertEquals("First line.\n\nThird line.", descriptor.description());
+        assertEquals(new ModDescriptor.About("https://example.dev", "https://example.dev/issues", "MIT",
+                List.of("Someone, for the icon"), "assets/example/icon.png"), descriptor.about());
+        assertEquals("dev.example.Config", descriptor.config());
+    }
+
+    @Test
+    void allOfThatIsOptional() {
+        ModDescriptor descriptor = ModDescriptor.parse(json("\"1.8.9\"", ""));
+        assertEquals(new ModDescriptor.About("", "", "", List.of(), null), descriptor.about());
+        assertNull(descriptor.config());
+        assertEquals("", descriptor.description());
+    }
+
+    @Test
+    void aVersionCanHaveItsOwnConfigScreen() {
+        ModDescriptor descriptor = ModDescriptor.parse(json("[\"1.7.10\", \"1.8.9\"]", """
+                "config": "dev.example.Config", "versions": {"1.7.10": {"config": "dev.example.v1_7.Config"}}"""));
+        assertEquals("dev.example.v1_7.Config", descriptor.forMinecraft("1.7.10").config());
+        assertEquals("dev.example.Config", descriptor.forMinecraft("1.8.9").config());
+    }
 }

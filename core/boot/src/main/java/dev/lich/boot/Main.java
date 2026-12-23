@@ -3,6 +3,7 @@ package dev.lich.boot;
 import dev.lich.compat.asm.AsmCompat;
 import dev.lich.compat.jdk.JdkCompat;
 import dev.lich.compat.lwjgl2.Lwjgl2Compat;
+import dev.lich.compat.shared.ForgeBuilds;
 import dev.lich.compat.v1_7_10.Minecraft1710;
 import dev.lich.compat.v1_7_10.forge.Forge1710;
 import dev.lich.compat.v1_8_9.Minecraft189;
@@ -84,6 +85,11 @@ public final class Main {
             log.info("Left out of the class path, Lich ships its own: {}", dropped);
         }
         String minecraft = Profile.minecraftVersion(tweakClasses, LichSystemClassLoader.mappings(), args);
+        String forgeAdvice = profile == Profile.FORGE
+                ? ForgeBuilds.advice(minecraft, ForgeBuilds.onClassPath(System.getProperty("java.class.path", ""), minecraft)) : null;
+        if (forgeAdvice != null) {
+            log.warn("If the game crashes, {}", forgeAdvice);
+        }
         boolean srgNames = profile == Profile.FORGE || useSrgRemapper(log);
         List<LichMod> mods = loadLichMods(log, args, profile, minecraft, srgNames, version, relauncher);
         installCompat(log, tweakClasses, minecraft, profile == Profile.FORGE, srgNames, !mods.isEmpty());
@@ -106,7 +112,7 @@ public final class Main {
         }
 
         // Through Launch.main, like a plain LaunchWrapper start: mods look for its frames on the stack.
-        LaunchCore.useHooks(new Hooks(mods));
+        LaunchCore.useHooks(new Hooks(mods, forgeAdvice));
         Launch.main(launchArgs);
     }
 
@@ -280,9 +286,19 @@ public final class Main {
         private static final String ENTRYPOINTS = "dev.lich.api.impl.Entrypoints";
 
         private final List<LichMod> mods;
+        /** What to do about a Forge build Lich isn't tested with, or {@code null}. */
+        private final String forgeAdvice;
 
-        Hooks(List<LichMod> mods) {
+        Hooks(List<LichMod> mods, String forgeAdvice) {
             this.mods = mods;
+            this.forgeAdvice = forgeAdvice;
+        }
+
+        @Override
+        public void launchFailed() {
+            if (forgeAdvice != null) {
+                LogManager.getLogger("Lich").fatal("The game didn't start. What to try: {}", forgeAdvice);
+            }
         }
 
         @Override

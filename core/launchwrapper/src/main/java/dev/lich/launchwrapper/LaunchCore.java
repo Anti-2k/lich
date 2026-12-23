@@ -43,6 +43,8 @@ public final class LaunchCore {
 
     /** Set by boot right before it calls {@link Launch#main}; {@code null} when nobody did. */
     private static volatile LaunchHooks pendingHooks;
+    /** The running launch's hooks. */
+    private static volatile LaunchHooks activeHooks = LaunchHooks.NONE;
 
     private LaunchCore() {
     }
@@ -85,8 +87,14 @@ public final class LaunchCore {
         return true;
     }
 
+    /** For {@link Launch}, once it has logged what stopped the launch. */
+    public static void launchFailed() {
+        activeHooks.launchFailed();
+    }
+
     /** Launches the game, or throws whatever stopped it; {@link Launch#main} turns that into exit code 1. */
     public static void launch(String[] args, LaunchHooks hooks) throws Exception {
+        activeHooks = hooks;
         Launch.classLoader = new LaunchClassLoader(classPath());
         Launch.blackboard = new HashMap<>();
         Thread.currentThread().setContextClassLoader(Launch.classLoader);

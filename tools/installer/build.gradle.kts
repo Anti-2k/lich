@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     implementation(libs.gson)
+    testImplementation(project(":shared-compat-mc"))
 }
 
 application {

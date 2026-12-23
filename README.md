@@ -1,120 +1,143 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/modding/img/lich-white.svg">
+  <img src="docs/modding/img/lich.svg" alt="Lich" width="160">
+</picture>
+
 # Lich
 
-**Run Minecraft 1.7.10, 1.8.9 and 1.12.2 on Java 25, with your Forge mods.**
+**Minecraft 1.7.10, 1.8.9 and 1.12.2 on Java 25, with your Forge mods.**
 
-Lich is a client-side runtime and mod loader for legacy Minecraft. It starts the game on a modern JVM and
-patches the game, Forge and mod bytecode at load time so that unmodified Java 8 Forge mods keep working: no
-rebuilt jars and no per-mod setup. It also has its own mod format (`lich.mod.json`) with deep, opt-in hooks
-into the game, for mods written for Lich.
+[Download](https://github.com/Anti-2k/lich/releases/latest) ·
+[Install](#installing) ·
+[Compatibility](#compatibility) ·
+[Write a mod](https://anti-2k.github.io/lich/) ·
+[Design](DOCS.md)
 
-With no Lich mods installed, the game plays exactly as vanilla or Forge does on Java 8. Lich changes only
-what the game needs to run on Java 25.
+</div>
+
+Lich is a client-side runtime and mod loader for legacy Minecraft. It starts the game on a modern JVM and patches the
+game, Forge and mods as they load, so unmodified Java 8 Forge mods keep working: no rebuilt jars, no per-mod setup.
+It also loads mods of its own format, written in Java 25 with deep hooks into the game.
+
+With no Lich mods installed, the game plays as vanilla or Forge does on Java 8. Lich changes only what the game needs
+to run on Java 25, and adds its name and logo, a Mods screen and more helpful crash reports.
+
+<p align="center">
+  <img src="docs/modding/img/mods-screen.png" alt="Lich's Mods screen, listing Lich mods and Forge mods" width="720">
+</p>
 
 ## Features
 
-- **Real Forge, unmodified.** Forge's binpatches are applied at runtime, as on Java 8. Mods load in their
-  own format (`@Mod` + `mcmod.info`), coremods and Mixins included.
-- **Java 25.** Shims for the JDK APIs these versions rely on and that are gone (SecurityManager, Pack200,
-  `Field.modifiers`, `sun.reflect`, JAXB, Nashorn, …), ASM 9 with ASM 5 behaviour where mods depend on it,
-  and a LaunchWrapper that works with Java 9+ class loading.
-- **LWJGL 3.** The game runs on LWJGL 3.3.6 through a LWJGL 2 compatibility layer, so mods that call
-  `Display`, `Keyboard`, `Mouse` or `GL11` keep working.
-- **Safe on public servers.** Lich never touches movement, physics, the tick timer, attack/dig timing or
-  packets. Your client looks and behaves like a normal vanilla/Forge client.
-- **Safer logging.** Log4Shell lookups are filtered even when the launcher passes no log config, and the
-  access token is kept out of the game log.
-- **Lich mods.** Own format with entrypoints, events, Mixin 0.8 + MixinExtras and access wideners. Runs with or
-  without Forge, on SRG names in both cases, so one jar covers both. Writing one is covered in the
-  [mod developer guide](docs/modding/README.md).
-
-## Supported versions
-
-| Minecraft | Forge | Runs on | Status |
-|---|---|---|---|
-| 1.8.9 | 11.15.1.2318 (or no Forge) | Java 25 | ✅ singleplayer, public servers, modpacks |
-| 1.7.10 | 10.13.4.1614 (or no Forge) | Java 25 | ✅ singleplayer, public servers, modpacks |
-| 1.12.2 | 14.23.5.2859 (recommended), 14.23.5.2860 or 14.23.5.2864 (latest), or no Forge | Java 25 | ✅ singleplayer, modpacks, servers (tested on a local one; public servers not played yet) |
-
-| Java | Status |
-|---|---|
-| 25 (Temurin 25 tested) | ✅ supported; Lich requires it |
-| 8 | the game's own Java: use plain vanilla/Forge, not Lich |
-| 9–24, 26+ | untested |
-
-| Platform | Status |
-|---|---|
-| Windows x64 | ✅ tested |
-| Linux (X11, Wayland), macOS (Apple Silicon) | untested |
-
-## Compatibility with other mods and loaders
-
-| Loader / mod | Status | Notes |
-|---|---|---|
-| Forge mods and coremods | ✅ | Tested with whole modpacks (below) against the same pack on Forge/Java 8 |
-| Mixin 0.7.x (shaded by mods) | ✅ | Runs the copy the mod ships, as Forge does |
-| UniMixins, GTNH mods (Hodgepodge, Angelica, ArchaicFix) | ✅ | |
-| Essential (relaunching loader, Mixin 0.8) | ✅ | |
-| OneConfig mods | ✅ | Including its NanoVG renderer on LWJGL 3 |
-| OptiFine | ✅ | 1.8.9 L5, 1.7.10 E7 |
-| LiteLoader 1.7.10 | ⚠️ | Litemods load; their class path order can differ from Java 8 |
-| lwjgl3ify | ➖ | Not needed: Lich provides LWJGL 3 itself |
-| Fabric / Legacy Fabric | ❌ | Not supported |
-
-Modpacks that pass Lich's harness (boot, mod list, server join, world tour, save and reload) include
-GT New Horizons, FTB Infinity Evolved, FTB SkyFactory 2.5, Blightfall, Tekxit 2, The Lost Era, Resonant Rise 3
-(1.7.10), SkyBlock Enhanced, the 1.8 PvP Pack, BedWars+ and SolitaryCraft VanillaPlus (1.8.9), SevTech: Ages, MC Eternal,
-Divine Journey 2, The 1.12.2 Pack, Roguelike Adventures and Dungeons and Compact Claustrophobia (1.12.2). The full list,
-and what each one turned up, is in [DOCS.md §7](DOCS.md#7-testing).
+- **Real Forge, unmodified.** Mods load in their own format through Forge itself, coremods and Mixins included.
+- **Java 25.** Lich stands in for the JDK APIs these versions rely on and that are gone, and keeps old ASM and
+  LaunchWrapper behaviour where mods depend on it.
+- **LWJGL 3.** The game runs on LWJGL 3.3.6. Mods that call LWJGL 2's `Display`, `Keyboard`, `Mouse` or `GL11` keep working.
+- **Quiet on servers.** Lich itself never touches movement, physics, the tick timer, attack timing or packets.
+- **Safer logging.** Log4Shell lookups are filtered, and your access token stays out of the game log.
+- **One Mods screen.** Lich and Forge mods in one list, with icons, search, links and config screens.
+- **Crash reports that point somewhere.** They name the Lich or Forge mod a crash most likely comes from, and why.
 
 ## Installing
 
-Lich installs into [Prism Launcher](https://prismlauncher.org/) (other launchers aren't supported yet).
+Lich installs into [Prism Launcher](https://prismlauncher.org/). Other launchers aren't supported yet.
 
-1. Install Java 25 or newer, e.g. [Temurin](https://adoptium.net/).
-2. Close Prism, then open `lich-installer-<version>.jar` (double-click it, or `java -jar lich-installer-<version>.jar`).
-3. Pick **New instance** (Minecraft 1.8.9, 1.12.2 or 1.7.10, with or without Forge), or **Existing instance** to add Lich
-   to one you already have. Then press **Install**.
-4. Start Prism and launch the instance. On the first launch Prism downloads Minecraft, Forge and Lich's
-   libraries.
+1. Install Java 25, for example [Temurin](https://adoptium.net/).
+2. Download `lich-installer-<version>.jar` from the [latest release](https://github.com/Anti-2k/lich/releases/latest).
+3. Close Prism and open the installer (double-click it, or `java -jar lich-installer-<version>.jar`).
+4. Pick **New instance**, with or without Forge, or **Existing instance** to add Lich to one you have. Press **Install**.
+5. Start Prism and launch the instance. The first launch downloads Minecraft, Forge and Lich's libraries.
 
-The installer:
-- installs the Forge build Lich supports (`11.15.1.2318` for 1.8.9, `10.13.4.1614` for 1.7.10, `14.23.5.2859` for
-  1.12.2). An existing 1.12.2 instance can also keep `14.23.5.2860` or `14.23.5.2864`, the latest build. If an instance has any other
-  Forge build, it asks before switching it.
-- sets the instance to Java 25 and turns off Prism's Java compatibility check.
-- won't install into instances with Fabric, Quilt or Prism's LWJGL 3 component.
-- keeps a copy of the instance's original `mmc-pack.json` and `instance.cfg`, saved as `*.before-lich`.
-- can remove Lich again: **Uninstall** in the window, or `--uninstall`.
+<details>
+<summary>What the installer changes, and the command line</summary>
 
-On the command line (`--help` lists everything):
+- It adds the recommended Forge build (see below) where Forge is missing. An instance's own build stays, unless it's from an
+  older line; then the installer asks before switching it.
+- It sets the instance to Java 25 and turns off Prism's Java compatibility check.
+- It keeps the instance's original `mmc-pack.json` and `instance.cfg` as `*.before-lich`.
+- It refuses instances with Fabric, Quilt or Prism's LWJGL 3 component.
+- **Uninstall** in the window, or `--uninstall`, takes Lich out again.
 
 ```sh
 java -jar lich-installer.jar --mc 1.7.10                 # new 1.7.10 Forge instance
-java -jar lich-installer.jar --instance "My Pack" --yes  # add Lich to an instance, fixing its Forge build
+java -jar lich-installer.jar --instance "My Pack" --yes  # add Lich to an instance, switching Forge if it's too old
 java -jar lich-installer.jar --list                      # instances, and whether Lich can go into them
 ```
 
-Build the installer with `./gradlew :installer:installerJar` (output: `tools/installer/build/installer/`). More
-on launcher integration in [DOCS.md §4.6](DOCS.md#46-launcher-integration).
+`--help` lists everything. More in [DOCS.md §4.6](DOCS.md#46-launcher-integration).
+
+</details>
+
+## Compatibility
+
+| Minecraft | Forge (optional) | Played on |
+|---|---|---|
+| 1.7.10 | any 10.13.4 build (1614 recommended) | singleplayer, public servers, modpacks |
+| 1.8.9 | any 11.15.1 build (2318 recommended) | singleplayer, public servers, modpacks |
+| 1.12.2 | any 14.23.5 build (2859 recommended) | singleplayer, modpacks, a local server; public servers not yet |
+
+Forge changed little between the builds of a line, so any of them should work. If the game crashes on one Lich isn't tested
+with, the crash report and the log say which build to switch to.
+
+| | Status |
+|---|---|
+| Java | 25 required (Temurin 25 tested); newer versions are untested |
+| Windows x64 | ✅ tested |
+| Linux, macOS | untested |
+
+| Mod or loader | Status | Notes |
+|---|---|---|
+| Forge mods and coremods | ✅ | Tested with whole modpacks, below |
+| Mods that ship Mixin 0.7.x, UniMixins, GTNH's mods | ✅ | Hodgepodge, Angelica and ArchaicFix included |
+| Essential, OneConfig | ✅ | |
+| OptiFine | ✅ | 1.7.10 E7 and 1.8.9 L5; not tested on 1.12.2 |
+| LiteLoader 1.7.10 | ⚠️ | Litemods load; their class path order can differ from Java 8 |
+| lwjgl3ify | ➖ | Not needed: Lich brings LWJGL 3 itself |
+| Cleanroom | ➖ | An alternative to Lich for 1.12.2, not something that runs on it: use one or the other |
+| Fabric, Legacy Fabric | ❌ | Not supported |
+
+**Modpacks that work** (boot, world tour, save and reload; a server join too, except in the packs that can't play on a
+vanilla server even on Forge):
+
+- 1.7.10: GT New Horizons, FTB Infinity Evolved, FTB SkyFactory 2.5, Blightfall, Tekxit 2, The Lost Era, Resonant Rise 3
+- 1.8.9: SkyBlock Enhanced, the 1.8 PvP Pack, BedWars+, SolitaryCraft VanillaPlus
+- 1.12.2: SevTech: Ages, MC Eternal, Divine Journey 2, The 1.12.2 Pack, Roguelike Adventures and Dungeons, Compact
+  Claustrophobia
+
+**Known not to work**, both on 1.12.2:
+
+- **RLCraft 2.9.3**: its Recurrent Complex jar has malformed class references, which Java 8 let through and Java 25 rejects.
+- **Enigmatica 2: Expert 1.93a**: it's made for Cleanroom, so play it there.
+
+The full list, and what each pack turned up, is in [DOCS.md §7](DOCS.md#7-testing).
+
+## Writing mods for Lich
+
+A Lich mod is a jar with a `lich.mod.json`: entrypoints, events, Mixin 0.8 with MixinExtras, and access wideners. One jar
+runs with and without Forge, and can cover all three Minecraft versions. Hooks are only woven into the game when a mod
+asks for them.
+
+Start with the **[mod developer guide](https://anti-2k.github.io/lich/)** ([source](docs/modding/README.md)). For now a mod
+is built inside a checkout of this repository; publishing the API and the Gradle plugin is still to come.
 
 ## Building
 
-Requirements: JDK 25 to build and run Gradle; JDK 8 only to run the Java 8 baselines that Lich is compared
-against. Gradle doesn't download JDKs for this project, so install them yourself.
+You need JDK 25. JDK 8 is only for the plain Forge runs Lich is compared against. Gradle doesn't download either.
 
 ```sh
-./gradlew build                                    # every module + unit tests + the installer jar
+./gradlew build                      # every module, the unit tests and the installer
+./gradlew :installer:installerJar    # only the installer, in tools/installer/build/installer/
 ./gradlew :devlaunch:runGame "-Plich.profile=lich-forge" "-Plich.mc=1.8.9" "-Plich.gameJavaHome=<JDK 25>"
 ```
 
-`tools/devlaunch` downloads the game, Forge and their libraries into `run/` and starts the game offline.
-Contributor and agent notes are in [AGENTS.md](AGENTS.md). Writing a Lich mod? Start with the
-[mod developer guide](docs/modding/README.md).
+`devlaunch` downloads the game, Forge and their libraries into `run/` and starts the game offline. Contributor notes are
+in [AGENTS.md](AGENTS.md).
 
 ## How it works
 
 ```
-launcher (Prism / MultiMC / vanilla) ─ Java 25, mainClass = dev.lich.boot.Main
+launcher (Prism) ─ Java 25, mainClass = dev.lich.boot.Main
   └─ LichSystemClassLoader     runs the compat pass on the whole class path
       └─ Lich boot             JVM flag check, safe logging, profile (vanilla / Forge)
           └─ Lich LaunchWrapper (API-compatible with LaunchWrapper 1.12)
@@ -122,24 +145,14 @@ launcher (Prism / MultiMC / vanilla) ─ Java 25, mainClass = dev.lich.boot.Main
                             → Lich mods → Java 25 game fixes + LWJGL 2 → 3 calls
 ```
 
-The full design, every Java 25 breakage and its fix, the Lich mod format and the roadmap are in
-**[DOCS.md](DOCS.md)**.
-
-## Project status
-
-Current release: **0.4.2**, which lets UniMixins and its mods run next to Lich mods (first release: 0.3.0; 1.12.2 since 0.4.0). Running Forge and its mods on Java 25
-works and is tested with modpacks on all three versions; Lich mods v0 work, one jar can target 1.7.10, 1.8.9 and 1.12.2, and there's a Prism installer. Mod developer docs are in [docs/modding](docs/modding/README.md). Still to come: Linux and macOS testing, other
-launchers, and publishing the API and Gradle plugin so a mod can live outside this repository. See the
-[roadmap](DOCS.md#8-roadmap).
+[DOCS.md](DOCS.md) has the full design: every Java 25 breakage and its fix, the mod format, the tests and the
+[roadmap](DOCS.md#8-roadmap). Next up are Linux and macOS testing, other launchers, and publishing the API.
 
 ## License
 
-Lich is licensed under the [GNU Lesser General Public License v3.0](LICENSE), which builds on the
-[GNU GPL v3.0](COPYING). You can ship mods for Lich under any license you like. Changes to Lich itself must
-stay under the LGPL. The ASM 5 classes in `compat/asm` are ASM's own code, under ASM's BSD license
-(`compat/asm/src/main/resources/META-INF/LICENSE-ASM.txt`).
+Lich is licensed under the [GNU LGPL v3.0](LICENSE), which builds on the [GNU GPL v3.0](COPYING). You can ship mods for
+Lich under any license you like; changes to Lich itself stay under the LGPL. The ASM 5 classes in `compat/asm` are ASM's
+own code, under [its BSD license](compat/asm/src/main/resources/META-INF/LICENSE-ASM.txt).
 
-## Disclaimer
-
-Lich is not affiliated with Mojang, Microsoft or the Forge project. It doesn't ship Minecraft or Forge: the
-launcher downloads them as usual, and Lich patches them in memory at load time.
+Lich isn't affiliated with Mojang, Microsoft or the Forge project. It doesn't ship Minecraft or Forge: the launcher
+downloads them as usual, and Lich patches them in memory.

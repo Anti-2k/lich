@@ -25,6 +25,7 @@ val stageShared = tasks.register<Sync>("stageSharedApi") {
 }
 sourceSets.main {
     java.srcDir(stageShared)
+    resources.srcDir("../../shared/api/src/main/resources")
 }
 
 dependencies {

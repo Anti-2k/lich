@@ -30,7 +30,7 @@ public final class PrismInstaller {
               --mc <version>            1.7.10, 1.8.9 or 1.12.2; without --instance, the new instance's version (default 1.8.9)
               --name <name>             the new instance's name (default "<mc> Forge (Lich)")
               --no-forge                the new instance gets no Forge (Lich runs vanilla too)
-              --yes                     allow changing an instance's Forge build to the one Lich supports
+              --yes                     allow switching an instance's Forge build when it's too old for Lich
               --java <path>             the Java 25+ the instance runs on (default: the Java running this)
               --prism <dir>             Prism's data folder (default: found automatically)
               --uninstall               remove Lich from --instance
@@ -94,6 +94,11 @@ public final class PrismInstaller {
                 ui.log(Character.toUpperCase(change.charAt(0)) + change.substring(1) + ".");
             } else {
                 backUp(target.dir);
+                String build = target.version(PrismInstance.FORGE);
+                if (build != null && !PrismInstance.testedWithForge(mc, build)) {
+                    ui.log("Keeping Forge " + build + ". Lich isn't tested with it: if the game crashes, try "
+                            + PrismInstance.FORGE_VERSIONS.get(mc) + " or a build closer to it.");
+                }
             }
         }
 

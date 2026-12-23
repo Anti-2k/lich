@@ -5,7 +5,7 @@ Lich runs the game in two profiles, and a Lich mod must work in both:
 | Profile | What runs |
 |---|---|
 | plain (`lich`) | Vanilla Minecraft on Java 25. Lich remaps the game from its obfuscated names to SRG itself |
-| Forge (`lich-forge`) | Real Forge (11.15.1.2318 for 1.8.9, 10.13.4.1614 for 1.7.10, 14.23.5.2859, 14.23.5.2860 or 14.23.5.2864 for 1.12.2), patched at load time, and Forge mods |
+| Forge (`lich-forge`) | Real Forge ([which builds](README.md#versions-and-names-used-in-these-pages)), patched at load time, and Forge mods |
 
 In both, the game runs in **SRG names**, and your mod is reobfuscated to SRG, so **one jar works in both**. You do not
 build twice.
@@ -64,10 +64,12 @@ They share the game and the class loader (`LaunchClassLoader`). What to know:
   `client` after Forge mods have initialised ([Lifecycle](lifecycle.md)).
 - **Transformers.** Forge's binpatches, FML's transformers and Forge mods' coremods run before Mixin. Your Mixins
   and Lich's hooks run after them, on SRG names.
-- **Mixin copies.** Forge mods that ship their own Mixin (0.7.x, UniMixins) use their own copy. Yours is Fabric's
-  Mixin 0.8.7, in Lich's class loader, started only when Lich mods are installed.
+- **Mixin copies.** Your Mixins run on Fabric's Mixin 0.8.7, in Lich's class loader, started only when Lich mods are
+  installed. Forge mods that ship their own Mixin (0.7.x, UniMixins) then run on that one too; without Lich mods they use
+  their own copy ([Mixins](mixins.md)).
 - **Hidden jars.** Lich mod jars are hidden from FML, so FML's `Loader` does not list them. Use `Lich.mods()` for the
-  Lich mods that loaded. The player sees both kinds in the Mods screen, which is Lich's own.
+  Lich mods that loaded. The player sees both kinds in the Mods screen, which is Lich's own, and crash reports
+  name the likely culprit among both.
 - **Overlap.** An aggressive Lich mod (one that replaces a whole renderer) and a Forge mod that patches the same
   methods can clash. This is a known risk (DOCS.md §9); prefer the events, and keep Mixins narrow.
 

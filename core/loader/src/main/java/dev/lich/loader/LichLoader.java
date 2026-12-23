@@ -3,17 +3,13 @@ package dev.lich.loader;
 import dev.lich.remap.core.AccessWidener;
 
 import java.io.IOException;
-import java.io.InputStream;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipFile;
 
 /**
  * Lich's mod loader: which Lich mods are installed, in load order, and what they asked for (hooks, Mixin
@@ -70,12 +66,12 @@ public final class LichLoader {
                 continue;
             }
             try {
-                String text = read(mod.source(), path);
-                if (text == null) {
+                byte[] file = mod.read(path);
+                if (file == null) {
                     problems.add(mod + ": its access widener " + path + " is missing");
                     continue;
                 }
-                AccessWidener widener = AccessWidener.parse(text);
+                AccessWidener widener = AccessWidener.parse(new String(file, StandardCharsets.UTF_8));
                 if (!widener.namespace().equals("srg")) {
                     problems.add(mod + ": its access widener uses \"" + widener.namespace()
                             + "\" names; a built mod's must use \"srg\" (the dev.lich.mod plugin rewrites it)");
@@ -90,22 +86,6 @@ public final class LichLoader {
             throw new ModLoadingException(problems);
         }
         return entries.isEmpty() ? null : new AccessWidener("srg", entries);
-    }
-
-    private static String read(Path source, String path) throws IOException {
-        if (Files.isDirectory(source)) {
-            Path file = source.resolve(path);
-            return Files.isRegularFile(file) ? Files.readString(file) : null;
-        }
-        try (ZipFile zip = new ZipFile(source.toFile())) {
-            ZipEntry entry = zip.getEntry(path);
-            if (entry == null) {
-                return null;
-            }
-            try (InputStream in = zip.getInputStream(entry)) {
-                return new String(in.readAllBytes(), StandardCharsets.UTF_8);
-            }
-        }
     }
 
     /** The loaded Lich mods, dependencies first. */

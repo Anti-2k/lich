@@ -13,19 +13,19 @@ import java.util.Map;
 
 /**
  * A Prism instance as the installer sees it: its {@code mmc-pack.json} components and its {@code instance.cfg}.
- * Knows which Forge build Lich supports for each Minecraft version and what else an instance may not have.
+ * Knows which Forge builds Lich runs on for each Minecraft version and what else an instance may not have.
  */
 final class PrismInstance {
     static final String MINECRAFT = "net.minecraft";
     static final String FORGE = "net.minecraftforge";
     static final String LWJGL2 = "org.lwjgl";
     /**
-     * The Forge build Lich adds to an instance, per Minecraft version (DOCS.md §0): Forge's recommended one. 1.12.2
-     * has newer builds, which Lich supports too ({@link #FORGE_ALSO}).
+     * The Forge build Lich adds to an instance, per Minecraft version (DOCS.md §0): Forge's recommended one. An
+     * instance's own build stays if it's close enough to it ({@link #acceptsForge}).
      */
     static final Map<String, String> FORGE_VERSIONS = Map.of("1.7.10", "10.13.4.1614", "1.8.9", "11.15.1.2318",
             "1.12.2", "14.23.5.2859");
-    /** Other Forge builds Lich supports, which an instance keeps as they are. */
+    /** Other Forge builds Lich is tested with ({@code ForgeBuilds} in shared-compat-mc has the same list). */
     static final Map<String, List<String>> FORGE_ALSO = Map.of("1.12.2", List.of("14.23.5.2860", "14.23.5.2864"));
     /** The Minecraft versions Lich supports, oldest first. */
     static final List<String> SUPPORTED = List.of("1.7.10", "1.8.9", "1.12.2");
@@ -133,8 +133,8 @@ final class PrismInstance {
     }
 
     /**
-     * What {@link #ensureForge} would change, or null if nothing: Forge missing (only when {@code wanted}), or another
-     * build than Lich's. An instance that has Forge always gets Lich's build, wanted or not, since Lich can't run any other.
+     * What {@link #ensureForge} would change, or null if nothing: Forge missing (only when {@code wanted}), or a build
+     * too far from the ones Lich is tested with, which is switched, wanted or not.
      */
     String forgeChange(boolean wanted) {
         String expected = FORGE_VERSIONS.get(minecraft());
@@ -142,12 +142,22 @@ final class PrismInstance {
         if (current == null) {
             return wanted ? "add Forge " + expected : null;
         }
-        return supportsForge(minecraft(), current) ? null
-                : "change Forge " + current + " to " + expected + ", the build Lich supports";
+        return acceptsForge(minecraft(), current) ? null
+                : "change Forge " + current + ", which is too old for Lich, to " + expected;
     }
 
-    /** Whether Lich supports Forge build {@code build} for Minecraft {@code mc}. */
-    static boolean supportsForge(String mc, String build) {
+    /**
+     * Whether Lich takes Forge {@code build} for Minecraft {@code mc} as it is: any build of the recommended one's
+     * release line ({@code 14.23.5.x}). They differ little, and Lich names the recommended one if the game crashes.
+     */
+    static boolean acceptsForge(String mc, String build) {
+        String recommended = FORGE_VERSIONS.get(mc);
+        String line = recommended.substring(0, recommended.lastIndexOf('.') + 1);
+        return build.startsWith(line) && build.substring(line.length()).matches("\\d+");
+    }
+
+    /** Whether Lich is tested with Forge {@code build} for Minecraft {@code mc}. */
+    static boolean testedWithForge(String mc, String build) {
         return build.equals(FORGE_VERSIONS.get(mc)) || FORGE_ALSO.getOrDefault(mc, List.of()).contains(build);
     }
 
@@ -168,7 +178,7 @@ final class PrismInstance {
                 }
             }
             pack.add("components", updated);
-        } else if (!supportsForge(minecraft(), forge.get("version").getAsString())) {
+        } else if (!acceptsForge(minecraft(), forge.get("version").getAsString())) {
             forge.addProperty("version", expected);
             // Prism's cache of the old build's metadata; it refreshes it from the new version.
             forge.remove("cachedVersion");

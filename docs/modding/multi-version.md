@@ -116,10 +116,10 @@ Per-version jars are in `build/lich/`.
 
 - `minecraft` lists the versions the jar runs on (a whitelist; see the [reference](lich-mod-json.md#minecraft)).
 - Each key of `versions` is an **exact** Minecraft version the whitelist accepts. A part may set only
-  `entrypoints`, `hooks`, `provides`, `mixins` and `accessWidener`. Any other key, or a version the whitelist does not
+  `entrypoints`, `hooks`, `provides`, `mixins`, `accessWidener` and `config`. Any other key, or a version the whitelist does not
   accept, is an error, so a typo cannot silently drop a Mixin.
 - Lists (`entrypoints` per kind, `hooks`, `provides`, `mixins`) are **added** to the top-level ones. `accessWidener`
-  **replaces** the top-level one.
+  and `config` **replace** the top-level one.
 - The loader merges the running version's part in before it resolves mods, so `provides` conflicts and everything
   after see the mod as it is on this version.
 - **The plugin does not write the `versions` block.** You list the same Mixin configs, widener and entrypoints

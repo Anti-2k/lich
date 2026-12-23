@@ -14,4 +14,8 @@ public interface LaunchHooks {
     /** Every tweaker has run and the launch target's {@code main} is about to be called. */
     default void launching(LaunchClassLoader classLoader) {
     }
+
+    /** The launch ended in an error, which is in the log; the game exits after this. */
+    default void launchFailed() {
+    }
 }
