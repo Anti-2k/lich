@@ -66,8 +66,8 @@ They share the game and the class loader (`LaunchClassLoader`). What to know:
   and Lich's hooks run after them, on SRG names.
 - **Mixin copies.** Forge mods that ship their own Mixin (0.7.x, UniMixins) use their own copy. Yours is Fabric's
   Mixin 0.8.7, in Lich's class loader, started only when Lich mods are installed.
-- **Hidden jars.** Lich mod jars are hidden from FML, so FML's mod list does not show them. Use `Lich.mods()` for the
-  Lich mods that loaded.
+- **Hidden jars.** Lich mod jars are hidden from FML, so FML's `Loader` does not list them. Use `Lich.mods()` for the
+  Lich mods that loaded. The player sees both kinds in the Mods screen, which is Lich's own.
 - **Overlap.** An aggressive Lich mod (one that replaces a whole renderer) and a Forge mod that patches the same
   methods can clash. This is a known risk (DOCS.md §9); prefer the events, and keep Mixins narrow.
 

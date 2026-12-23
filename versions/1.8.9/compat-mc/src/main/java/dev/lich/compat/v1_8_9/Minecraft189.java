@@ -1,6 +1,7 @@
 package dev.lich.compat.v1_8_9;
 
 import dev.lich.compat.shared.BrandingPatches;
+import dev.lich.compat.shared.ModsScreenPatches;
 import dev.lich.compat.shared.ShutdownRace;
 import dev.lich.compat.shared.SoundLoaderRace;
 import dev.lich.transform.CompatTransformer;
@@ -12,11 +13,13 @@ public final class Minecraft189 {
 
     /**
      * Patches for classes that FML (or, without {@code forge}, Lich's remapper) has already patched and deobfuscated
-     * to SRG names, plus Lich's line in the game's branding.
+     * to SRG names, plus Lich's lines in the game's branding and its
+     * mods screen.
      */
     public static CompatTransformer.Builder registerSrgPatches(CompatTransformer.Builder builder, boolean forge) {
         builder.patch(SoundLoaderRace.CLASS, new SoundLoaderRace())
                 .patch(ShutdownRace.CLASS, new ShutdownRace());
-        return BrandingPatches.register(builder, "1.8.9", forge);
+        BrandingPatches.register(builder, "1.8.9", forge);
+        return ModsScreenPatches.register(builder, forge);
     }
 }

@@ -9,6 +9,9 @@ dependencies {
     // The Lich mod count in the branding. The loader is a class loader exclusion: one copy at runtime.
     compileOnly(project(":loader"))
     testRuntimeOnly(project(":loader"))
+    // The game's log4j, from its class path at runtime.
+    compileOnly(libs.log4j.api.legacy)
+    testRuntimeOnly(libs.log4j.api.legacy)
     testImplementation(libs.asm)
     testImplementation(libs.asm.tree)
 }

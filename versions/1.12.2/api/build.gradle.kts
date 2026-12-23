@@ -30,6 +30,8 @@ sourceSets.main {
 dependencies {
     api(project(":api"))
     implementation(project(":loader"))
+    // The mod count the mods screen shows. A class loader exclusion, like the loader: one copy at runtime.
+    compileOnly(project(":shared-compat-mc"))
     compileOnly(forgeStubs.output)
     "forgeStubsCompileOnly"(lich.minecraftClasspath)
 }

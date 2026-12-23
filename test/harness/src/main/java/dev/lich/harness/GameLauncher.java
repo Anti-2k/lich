@@ -111,7 +111,8 @@ final class GameLauncher {
                 "--jvm-arg", "-Dmixin.debug.verbose=true"));
         driverProperties.forEach((key, value) -> args.addAll(List.of("--jvm-arg", "-D" + key + "=" + value)));
         if (profile == Profile.LICH) {
-            args.addAll(List.of("--jvm-arg", "-Dlich.dev.noMouseGrab=true"));
+            // FML's mod list, not Lich's in its place: the mods step walks through it on both sides.
+            args.addAll(List.of("--jvm-arg", "-Dlich.dev.noMouseGrab=true", "--jvm-arg", "-Dlich.modsScreen=forge"));
         }
         List<String> command = new ArrayList<>(dev.lich.devlaunch.Main.command(args));
         if (profile == Profile.FORGE) {

@@ -114,7 +114,7 @@ compat/             jdk (removed-API shims, reflection compat), asm (ASM 5 on AS
 api/                public version-neutral Lich API
 versions/<mc>/      compat-mc, compat-forge, api; Gradle projects are named v1_8_9-compat-mc etc. (1.7.10, 1.8.9, 1.12.2)
 versions/shared/    compat-mc (project shared-compat-mc): game fixes identical in several versions
-                    (the sound and shutdown races: 1.8.9 and 1.12.2; branding: all three);
+                    (the sound and shutdown races: 1.8.9 and 1.12.2; branding and the mods screen: all three);
                     api: sources the per-version api projects compile (no project of its own)
 mods/               first-party Lich mods, not part of the runtime
 tools/              devlaunch, installer; git-hooks (local guard against jars and private names, see Conventions)
@@ -208,8 +208,8 @@ get back the SHA-1 signatures current JDKs ignore (`LegacySignatures`).
 - **Core doesn't change the game** (DOCS.md §0): a patch to a game class goes in core only if the game
   needs it to run on Java 25. Improvements go in a Lich mod, and
   whatever those mods need from the game becomes a hook in the API, woven only when a loaded mod
-  declares it (§5.2). With no Lich mods, the game plays exactly as vanilla or Forge does on Java 8. The one
-  exception is the branding line (`Lich <version> on Java <n>` in the main menu and FML's branding, §0).
+  declares it (§5.2). With no Lich mods, the game plays exactly as vanilla or Forge does on Java 8. The
+  exceptions are the branding lines (main menu, F3 and FML's branding) and the mods screen with its button (§0).
 - The version lives in `gradle.properties` (and `mcdev/gradle.properties`); everything shown to players reads it
   from the jars' `Implementation-Version`.
 - **Server safety** (DOCS.md §6): Lich core never touches movement/physics, the tick timer,

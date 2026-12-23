@@ -47,6 +47,16 @@ class BrandingPatchesTest {
         }
     }
 
+    /** Stands in for guava's Lists. */
+    public static final class Lists {
+        private Lists() {
+        }
+
+        public static ArrayList<Object> newArrayList(Object[] items) {
+            return new ArrayList<>(List.of(items));
+        }
+    }
+
     /** Stands in for the main menu's draw target: records each string and its distance from the bottom. */
     public static final class Screen {
         public static final List<String> DRAWN = new ArrayList<>();
@@ -59,11 +69,10 @@ class BrandingPatchesTest {
     }
 
     @Test
-    void lichFollowsFmlsExtraBrandingAndCountsItsMods() throws Exception {
+    void lichReplacesFmlsForgeVersionAndModCount() throws Exception {
         String sided = SidedHandler.class.getName().replace('.', '/');
         String builder = ImmutableList.Builder.class.getName().replace('.', '/');
         // static List computeBranding(SidedHandler h) { return new Builder().addAll(h.getAdditional...()).build(); }
-        // (FML's own mod count is added after that call, so it ends up after Lich's lines.)
         Method method = patched("test/FmlHandler", new BrandingPatches.FmlBranding(), "computeBranding",
                 "(L" + sided + ";)Ljava/util/List;", code -> {
                     code.visitTypeInsn(Opcodes.NEW, builder);
@@ -75,12 +84,73 @@ class BrandingPatchesTest {
                     code.visitMethodInsn(Opcodes.INVOKEVIRTUAL, builder, "build", "()Ljava/util/List;", false);
                     code.visitInsn(Opcodes.ARETURN);
                 });
-        SidedHandler handler = () -> List.of("Powered by Forge 11.15.1.2318", "OptiFine");
-        assertEquals(List.of("OptiFine", Branding.line("11.15.1.2318"), Branding.modCountLine()),
-                method.invoke(null, handler));
+        SidedHandler handler = () -> List.of("Minecraft 1.8.9", "Powered by Forge 11.15.1.2318", "OptiFine",
+                "5 mods loaded, 4 mods active");
+        assertEquals(List.of("Minecraft 1.8.9", "OptiFine", Branding.line("11.15.1.2318"),
+                "Lich: 0 mods loaded, Forge: 5 mods loaded"), method.invoke(null, handler));
         assertTrue(Branding.line("11.15.1.2318").matches("Lich \\S+ with Forge 11\\.15\\.1\\.2318 on Java \\d+"),
                 Branding.line("11.15.1.2318"));
-        assertEquals("0 mods loaded, 0 mods active", Branding.modCountLine());
+    }
+
+    @Test
+    void oldForgesVersionLineGoesToo() {
+        assertEquals(List.of("FML v7.10.99.99", Branding.line("10.13.4.1614"), "Lich: 0 mods loaded, Forge: 1 mod loaded"),
+                Branding.withLich(List.of("FML v7.10.99.99", "Minecraft Forge 10.13.4.1614", "1 mod loaded, 1 mod active"),
+                        "10.13.4.1614"));
+    }
+
+    @Test
+    void countsLichModsWithoutFmlsCount() {
+        assertEquals("0 mods loaded", Branding.modCountLine());
+        assertEquals(List.of(Branding.line("1"), "0 mods loaded"), Branding.withLich(List.of(), "1"));
+    }
+
+    @Test
+    void debugScreenListsLichAfterTheDisplay() throws Exception {
+        // static List func_175238_c(Object[] lines) { List l = Lists.newArrayList(lines); return l; }
+        Method method = patched("test/Debug", new BrandingPatches.DebugText(), "func_175238_c",
+                "([Ljava/lang/Object;)Ljava/util/List;", code -> {
+                    code.visitVarInsn(Opcodes.ALOAD, 0);
+                    code.visitMethodInsn(Opcodes.INVOKESTATIC, Lists.class.getName().replace('.', '/'), "newArrayList",
+                            "([Ljava/lang/Object;)Ljava/util/ArrayList;", false);
+                    code.visitVarInsn(Opcodes.ASTORE, 1);
+                    code.visitVarInsn(Opcodes.ALOAD, 1);
+                    code.visitInsn(Opcodes.ARETURN);
+                });
+        assertEquals(List.of("Display", "", Branding.line(), "0 mods loaded"),
+                method.invoke(null, (Object) new Object[] {"Display"}));
+    }
+
+    @Test
+    void oldDebugScreenDrawsLichUnderTheMemory() throws Exception {
+        String screen = Screen.class.getName().replace('.', '/');
+        String font = "net/minecraft/client/gui/FontRenderer";
+        // void draw(Screen s, FontRenderer f, int w) { String t = "Allocated memory: ";
+        //     s.drawString(f, t, w - f.getStringWidth(t) - 2, 12, 14737632); }
+        Method method = patched("test/Hud", new BrandingPatches.DrawnDebugText(), "draw",
+                "(L" + screen + ";L" + font + ";I)V", code -> {
+                    code.visitLdcInsn("Allocated memory: ");
+                    code.visitVarInsn(Opcodes.ASTORE, 3);
+                    code.visitVarInsn(Opcodes.ALOAD, 0);
+                    code.visitVarInsn(Opcodes.ALOAD, 1);
+                    code.visitVarInsn(Opcodes.ALOAD, 3);
+                    code.visitVarInsn(Opcodes.ILOAD, 2);
+                    code.visitVarInsn(Opcodes.ALOAD, 1);
+                    code.visitVarInsn(Opcodes.ALOAD, 3);
+                    code.visitMethodInsn(Opcodes.INVOKEVIRTUAL, font, "getStringWidth", "(Ljava/lang/String;)I", false);
+                    code.visitInsn(Opcodes.ISUB);
+                    code.visitInsn(Opcodes.ICONST_2);
+                    code.visitInsn(Opcodes.ISUB);
+                    code.visitIntInsn(Opcodes.BIPUSH, 12);
+                    code.visitLdcInsn(14737632);
+                    code.visitMethodInsn(Opcodes.INVOKEVIRTUAL, screen, "drawString",
+                            "(L" + font + ";Ljava/lang/String;III)V", false);
+                    code.visitInsn(Opcodes.RETURN);
+                });
+        Screen.DRAWN.clear();
+        method.invoke(null, new Screen(), new net.minecraft.client.gui.FontRenderer(), 200);
+        // Distances from the bottom of a screen 100 high: 12, 32 and 42 from the top.
+        assertEquals(List.of("88:Allocated memory: ", "68:" + Branding.line(), "58:0 mods loaded"), Screen.DRAWN);
     }
 
     @Test
@@ -118,6 +188,10 @@ class BrandingPatchesTest {
         node.name = "test/Empty";
         assertFalse(new BrandingPatches.FmlBranding().apply(node));
         assertFalse(new BrandingPatches.MainMenu("Minecraft 1.8.9").apply(node));
+        assertFalse(new BrandingPatches.DebugText().apply(node));
+        assertFalse(new BrandingPatches.DrawnDebugText().apply(node));
+        assertFalse(new ModsScreenPatches.MenuButton().apply(node));
+        assertFalse(new ModsScreenPatches.OpenedScreen().apply(node));
     }
 
     /** A class with one static method made by {@code body}, patched, loaded, and that method. */
